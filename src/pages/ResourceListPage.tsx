@@ -1,5 +1,8 @@
 import { MoveMechanicFilters } from '../components/MoveMechanicFilters'
+import { ItemCatalogSwitcher } from '../components/ItemCatalogSwitcher'
+import { ItemSpecializedCatalog } from '../components/ItemSpecializedCatalog'
 import { ResourceListHeader } from '../components/ResourceListHeader'
+import { parseItemCatalogView, type ItemCatalogView } from '../lib/item-catalogs'
 import { moveMatchesMechanicGroup, parseMoveMechanicGroup, type MoveMechanicGroupId } from '../lib/move-mechanics'
 import { filterAndSortResourceRows, type ResourceListSort } from '../lib/resource-list-controls'
 import { parseResourceList } from '../lib/rest-validation'
@@ -91,6 +94,8 @@ export function ResourceListPage() {
   const query = rawQuery.slice(0, MAX_QUERY_LENGTH)
   const rawMechanic = searchParams.get('mechanic') ?? ''
   const activeMechanic: MoveMechanicGroupId | '' = resource === 'move' ? parseMoveMechanicGroup(rawMechanic) : ''
+  const rawItemView = searchParams.get('view') ?? ''
+  const activeItemView: ItemCatalogView | '' = resource === 'item' ? parseItemCatalogView(rawItemView) : ''
   const firstRender = useRef(true)
   const searching = Boolean(query.trim())
   const fullDirectory = searching || columnMode || Boolean(activeMechanic)
@@ -100,7 +105,7 @@ export function ResourceListPage() {
     error,
     retry,
   } = useApi<ApiList<NamedResource | { url: string }>>(
-    valid
+    valid && !activeItemView
       ? `${resource}?limit=${fullDirectory ? RESOURCE_SEARCH_LIMIT : LIMIT}&offset=${fullDirectory ? 0 : offset}`
       : null,
     fullDirectory ? parseResourceDirectory : parseResourceList,
@@ -191,9 +196,11 @@ export function ResourceListPage() {
     if (!searching) document.querySelector('.resource-list-hero')?.scrollIntoView?.({ block: 'start' })
   }, [offset, searching])
   useEffect(() => {
+    if (activeItemView) return
     const normalizedOffset = offset > 0 ? String(offset) : ''
     const mechanicChanged = resource === 'move' && rawMechanic !== activeMechanic
-    if (rawOffset === normalizedOffset && rawQuery === query && !mechanicChanged) return
+    const itemViewInvalid = resource === 'item' && rawItemView !== activeItemView
+    if (rawOffset === normalizedOffset && rawQuery === query && !mechanicChanged && !itemViewInvalid) return
     const next = new URLSearchParams(searchParams)
     if (normalizedOffset) next.set('offset', normalizedOffset)
     else next.delete('offset')
@@ -203,8 +210,21 @@ export function ResourceListPage() {
       if (activeMechanic) next.set('mechanic', activeMechanic)
       else next.delete('mechanic')
     }
+    if (itemViewInvalid) next.delete('view')
     setSearchParams(next, { replace: true })
-  }, [activeMechanic, offset, query, rawMechanic, rawOffset, rawQuery, resource, searchParams, setSearchParams])
+  }, [
+    activeItemView,
+    activeMechanic,
+    offset,
+    query,
+    rawItemView,
+    rawMechanic,
+    rawOffset,
+    rawQuery,
+    resource,
+    searchParams,
+    setSearchParams,
+  ])
   useEffect(() => {
     if (!response || detailsPending || offset === 0 || offset < resultCount) return
     const lastOffset = resultCount > 0 ? Math.floor((resultCount - 1) / LIMIT) * LIMIT : 0
@@ -226,6 +246,11 @@ export function ResourceListPage() {
     next.delete('offset')
     if (nextMechanic) next.set('mechanic', nextMechanic)
     else next.delete('mechanic')
+    setSearchParams(next, { replace: true })
+  }
+  const updateItemView = (nextView: ItemCatalogView | '') => {
+    const next = new URLSearchParams()
+    if (nextView) next.set('view', nextView)
     setSearchParams(next, { replace: true })
   }
   const updateColumns = (nextFilters: Record<string, string>, nextSort: ResourceListSort) => {
@@ -311,228 +336,249 @@ export function ResourceListPage() {
               <Database size={14} /> {t('resource.apiCollection')}
             </span>
             <h1>{getResourceLabel(resource, language)}</h1>
-            <p>{t('resource.available', { count: formatNumber(data.count, language) })}</p>
+            {!activeItemView && <p>{t('resource.available', { count: formatNumber(data.count, language) })}</p>}
           </div>
         </div>
-        <div className="resource-page-search">
-          <SearchField
-            value={query}
-            onChange={(value) => updateParams(0, value)}
-            clearLabel={t('common.clear')}
-            compact
-            aria-label={t('ui.collectionSearch')}
-            placeholder={t('ui.collectionSearch')}
-          />
-          <small>{t('ui.collectionSearchHint')}</small>
-        </div>
+        {!activeItemView && (
+          <div className="resource-page-search">
+            <SearchField
+              value={query}
+              onChange={(value) => updateParams(0, value)}
+              clearLabel={t('common.clear')}
+              compact
+              aria-label={t('ui.collectionSearch')}
+              placeholder={t('ui.collectionSearch')}
+            />
+            <small>{t('ui.collectionSearchHint')}</small>
+          </div>
+        )}
       </div>
+      {resource === 'item' && <ItemCatalogSwitcher activeView={activeItemView} onSelect={updateItemView} />}
       {resource === 'move' && <MoveMechanicFilters activeGroup={activeMechanic} onSelect={updateMechanic} />}
-      <p className="resource-result-summary" role="status">
-        {t('resource.collectionCount', { count: formatNumber(resultCount, language) })}
-        {query && <span>{t('resource.searchQuery', { query })}</span>}
-      </p>
-      {resultCount > LIMIT && pagination('top')}
-      {(loading || (detailsPending && (moveDetails.loading || abilityDetails.loading))) && (
-        <div className="resource-list-skeleton" role="status" aria-label={t('common.loadingShort')}>
-          {Array.from({ length: 8 }, (_, index) => (
-            <div className="data-row-skeleton skeleton" key={index} />
-          ))}
-        </div>
-      )}
-      {error && <InlineRetryError message={t('resource.loadError')} retryLabel={t('common.retry')} onRetry={retry} />}
-      {resource === 'move' && moveDetails.error && (
-        <InlineRetryError
-          message={t(columnMode ? 'resource.columnDetailsError' : 'move.detailsError')}
-          retryLabel={t('common.retry')}
-          onRetry={moveDetails.retry}
-        />
-      )}
-      {resource === 'ability' && abilityDetails.error && (
-        <InlineRetryError
-          message={t(columnMode ? 'resource.columnDetailsError' : 'ability.detailsError')}
-          retryLabel={t('common.retry')}
-          onRetry={abilityDetails.retry}
-        />
-      )}
-      <div
-        className={`data-list${resource === 'move' ? ' move-data-list' : ''}${resource === 'ability' ? ' ability-data-list' : ''}`}
-        aria-busy={(resource === 'move' && moveDetails.loading) || (resource === 'ability' && abilityDetails.loading)}
-      >
-        <ResourceListHeader
-          columns={columns}
-          filters={filters}
-          sort={sort}
-          onFilter={(key, value) => updateColumns({ ...filters, [key]: value }, sort)}
-          onSort={(next) => updateColumns(filters, next)}
-        />
-        {filtered.map((item) => {
-          const numericId = /^\d+$/.test(item.id) ? Number(item.id) : 0
-          const hasValidId = Number.isSafeInteger(numericId) && numericId > 0
-          const sprite =
-            resource === 'berry'
-              ? berrySprite(item.name)
-              : resource === 'pokemon' && hasValidId
-                ? pokemonArtwork(numericId)
-                : undefined
-          const damageClass = resource === 'move-damage-class' ? normalizedDamageClass(item.name) : null
-          if (resource === 'move') {
-            const detail = moveDetails.data?.[item.name]
-            const displayName = moveDisplayName(item.name)
-            const accuracy = detail && detail.accuracy !== null ? `${formatNumber(detail.accuracy, language)}%` : '—'
-            const accessibleLabel = detail
-              ? t('move.openDetailsSummary', {
-                  name: displayName,
-                  type: typeLabel(detail.type, language),
-                  damageClass: t(`damage.${detail.damageClass}`),
-                  power: detail.power === null ? '—' : formatNumber(detail.power, language),
-                  accuracy,
-                  pp: detail.pp === null ? '—' : formatNumber(detail.pp, language),
-                })
-              : t('move.openDetails', { name: displayName })
-            return (
-              <Link className="move-list-row" to={itemRoute(item.name)} key={item.name} aria-label={accessibleLabel}>
-                <span className="data-index">{hasValidId ? `#${item.id.padStart(3, '0')}` : '—'}</span>
-                <span className="move-list-name">
-                  <Swords size={17} aria-hidden="true" />
-                  <b>{displayName}</b>
-                </span>
-                <span className="move-list-type">
-                  {detail ? <TypeBadge type={detail.type} /> : <i className="move-list-field-skeleton skeleton" />}
-                </span>
-                <span className="move-list-damage">
-                  {detail ? (
-                    <DamageClassBadge value={detail.damageClass} compact />
-                  ) : (
-                    <i className="move-list-icon-skeleton skeleton" />
-                  )}
-                </span>
-                <span className="move-list-stat">
-                  <small>{t('move.power')}</small>
-                  {detail ? (
-                    <b>{detail.power === null ? '—' : formatNumber(detail.power, language)}</b>
-                  ) : (
-                    <i className="skeleton" />
-                  )}
-                </span>
-                <span className="move-list-stat">
-                  <small>{t('move.accuracy')}</small>
-                  {detail ? <b>{accuracy}</b> : <i className="skeleton" />}
-                </span>
-                <span className="move-list-stat">
-                  <small>{t('move.pp')}</small>
-                  {detail ? (
-                    <b>{detail.pp === null ? '—' : formatNumber(detail.pp, language)}</b>
-                  ) : (
-                    <i className="skeleton" />
-                  )}
-                </span>
-                <ChevronRight aria-hidden="true" />
-              </Link>
-            )
-          }
-          if (resource === 'ability') {
-            const detail = abilityDetails.data?.[item.name]
-            const description = localizedTextResult(detail?.effectEntries, ['short_effect'], apiLanguage)
-            const translationMissing = detail
-              ? !detail.effectEntries.some((entry) => entry.language.name === apiLanguage)
-              : false
-            const warningText = description.text ? t('ability.translationMissing') : t('ability.descriptionUnavailable')
-            const tooltipId = `ability-translation-${item.id}`
-            return (
-              <Link
-                className="ability-list-row"
-                to={itemRoute(item.name)}
-                key={item.name}
-                aria-describedby={translationMissing ? tooltipId : undefined}
-              >
-                <span className="data-index">{hasValidId ? `#${item.id.padStart(3, '0')}` : '—'}</span>
-                <span className="data-resource-icon">
-                  <Zap size={17} aria-hidden="true" />
-                </span>
-                <span className="named-resource ability">
-                  <b>{prettyName(item.name)}</b>
-                </span>
-                <span className="ability-list-description">
-                  {detail ? (
-                    <>
-                      <span lang={description.language}>{description.text || '—'}</span>
-                      {translationMissing && (
-                        <span className="translation-warning">
-                          <TriangleAlert size={16} aria-hidden="true" />
-                          <span className="translation-tooltip" id={tooltipId} role="tooltip">
-                            {warningText}
-                          </span>
-                        </span>
-                      )}
-                    </>
-                  ) : abilityDetails.loading ? (
-                    <i className="ability-description-skeleton skeleton" />
-                  ) : (
-                    '—'
-                  )}
-                </span>
-                <ChevronRight aria-hidden="true" />
-              </Link>
-            )
-          }
-          return (
-            <Link to={itemRoute(item.name)} key={item.name}>
-              <span className="data-index">{hasValidId ? `#${item.id.padStart(3, '0')}` : '—'}</span>
-              <span
-                className={`data-resource-icon${damageClass ? ` damage-class-resource-icon damage-${damageClass}` : ''}`}
-              >
-                {resource === 'item' ? (
-                  <ItemImage
-                    name={item.name}
-                    fallbackIcon={ResourceIcon}
-                    alt=""
-                    width="30"
-                    height="30"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                ) : damageClass ? (
-                  <DamageClassIcon value={damageClass} width="25" height="20" />
-                ) : sprite ? (
-                  <img
-                    className={resource === 'pokemon' ? 'pokemon-artwork' : undefined}
-                    src={sprite}
-                    alt=""
-                    width="30"
-                    height="30"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                ) : (
-                  <ResourceIcon size={17} />
-                )}
-              </span>
-              {resourceName(item.name)}
-              <ChevronRight />
-            </Link>
-          )
-        })}
-      </div>
-      {!loading && !detailsPending && !error && !filtered.length && (
-        <EmptyState icon={<Search />} title={t('resource.emptyPage')}>
-          <button
-            className="button secondary"
-            onClick={() => {
-              const next = new URLSearchParams(searchParams)
-              next.delete('q')
-              next.delete('mechanic')
-              next.delete('offset')
-              next.delete('sort')
-              next.delete('direction')
-              columns.forEach(({ key }) => next.delete(`filter.${key}`))
-              setSearchParams(next, { replace: true })
-            }}
+      {activeItemView ? (
+        <ItemSpecializedCatalog view={activeItemView} />
+      ) : (
+        <>
+          <p className="resource-result-summary" role="status">
+            {t('resource.collectionCount', { count: formatNumber(resultCount, language) })}
+            {query && <span>{t('resource.searchQuery', { query })}</span>}
+          </p>
+          {resultCount > LIMIT && pagination('top')}
+          {(loading || (detailsPending && (moveDetails.loading || abilityDetails.loading))) && (
+            <div className="resource-list-skeleton" role="status" aria-label={t('common.loadingShort')}>
+              {Array.from({ length: 8 }, (_, index) => (
+                <div className="data-row-skeleton skeleton" key={index} />
+              ))}
+            </div>
+          )}
+          {error && (
+            <InlineRetryError message={t('resource.loadError')} retryLabel={t('common.retry')} onRetry={retry} />
+          )}
+          {resource === 'move' && moveDetails.error && (
+            <InlineRetryError
+              message={t(columnMode ? 'resource.columnDetailsError' : 'move.detailsError')}
+              retryLabel={t('common.retry')}
+              onRetry={moveDetails.retry}
+            />
+          )}
+          {resource === 'ability' && abilityDetails.error && (
+            <InlineRetryError
+              message={t(columnMode ? 'resource.columnDetailsError' : 'ability.detailsError')}
+              retryLabel={t('common.retry')}
+              onRetry={abilityDetails.retry}
+            />
+          )}
+          <div
+            className={`data-list${resource === 'move' ? ' move-data-list' : ''}${resource === 'ability' ? ' ability-data-list' : ''}`}
+            aria-busy={
+              (resource === 'move' && moveDetails.loading) || (resource === 'ability' && abilityDetails.loading)
+            }
           >
-            {t('ui.clearSearch')}
-          </button>
-        </EmptyState>
+            <ResourceListHeader
+              columns={columns}
+              filters={filters}
+              sort={sort}
+              onFilter={(key, value) => updateColumns({ ...filters, [key]: value }, sort)}
+              onSort={(next) => updateColumns(filters, next)}
+            />
+            {filtered.map((item) => {
+              const numericId = /^\d+$/.test(item.id) ? Number(item.id) : 0
+              const hasValidId = Number.isSafeInteger(numericId) && numericId > 0
+              const sprite =
+                resource === 'berry'
+                  ? berrySprite(item.name)
+                  : resource === 'pokemon' && hasValidId
+                    ? pokemonArtwork(numericId)
+                    : undefined
+              const damageClass = resource === 'move-damage-class' ? normalizedDamageClass(item.name) : null
+              if (resource === 'move') {
+                const detail = moveDetails.data?.[item.name]
+                const displayName = moveDisplayName(item.name)
+                const accuracy =
+                  detail && detail.accuracy !== null ? `${formatNumber(detail.accuracy, language)}%` : '—'
+                const accessibleLabel = detail
+                  ? t('move.openDetailsSummary', {
+                      name: displayName,
+                      type: typeLabel(detail.type, language),
+                      damageClass: t(`damage.${detail.damageClass}`),
+                      power: detail.power === null ? '—' : formatNumber(detail.power, language),
+                      accuracy,
+                      pp: detail.pp === null ? '—' : formatNumber(detail.pp, language),
+                    })
+                  : t('move.openDetails', { name: displayName })
+                return (
+                  <Link
+                    className="move-list-row"
+                    to={itemRoute(item.name)}
+                    key={item.name}
+                    aria-label={accessibleLabel}
+                  >
+                    <span className="data-index">{hasValidId ? `#${item.id.padStart(3, '0')}` : '—'}</span>
+                    <span className="move-list-name">
+                      <Swords size={17} aria-hidden="true" />
+                      <b>{displayName}</b>
+                    </span>
+                    <span className="move-list-type">
+                      {detail ? <TypeBadge type={detail.type} /> : <i className="move-list-field-skeleton skeleton" />}
+                    </span>
+                    <span className="move-list-damage">
+                      {detail ? (
+                        <DamageClassBadge value={detail.damageClass} compact />
+                      ) : (
+                        <i className="move-list-icon-skeleton skeleton" />
+                      )}
+                    </span>
+                    <span className="move-list-stat">
+                      <small>{t('move.power')}</small>
+                      {detail ? (
+                        <b>{detail.power === null ? '—' : formatNumber(detail.power, language)}</b>
+                      ) : (
+                        <i className="skeleton" />
+                      )}
+                    </span>
+                    <span className="move-list-stat">
+                      <small>{t('move.accuracy')}</small>
+                      {detail ? <b>{accuracy}</b> : <i className="skeleton" />}
+                    </span>
+                    <span className="move-list-stat">
+                      <small>{t('move.pp')}</small>
+                      {detail ? (
+                        <b>{detail.pp === null ? '—' : formatNumber(detail.pp, language)}</b>
+                      ) : (
+                        <i className="skeleton" />
+                      )}
+                    </span>
+                    <ChevronRight aria-hidden="true" />
+                  </Link>
+                )
+              }
+              if (resource === 'ability') {
+                const detail = abilityDetails.data?.[item.name]
+                const description = localizedTextResult(detail?.effectEntries, ['short_effect'], apiLanguage)
+                const translationMissing = detail
+                  ? !detail.effectEntries.some((entry) => entry.language.name === apiLanguage)
+                  : false
+                const warningText = description.text
+                  ? t('ability.translationMissing')
+                  : t('ability.descriptionUnavailable')
+                const tooltipId = `ability-translation-${item.id}`
+                return (
+                  <Link
+                    className="ability-list-row"
+                    to={itemRoute(item.name)}
+                    key={item.name}
+                    aria-describedby={translationMissing ? tooltipId : undefined}
+                  >
+                    <span className="data-index">{hasValidId ? `#${item.id.padStart(3, '0')}` : '—'}</span>
+                    <span className="data-resource-icon">
+                      <Zap size={17} aria-hidden="true" />
+                    </span>
+                    <span className="named-resource ability">
+                      <b>{prettyName(item.name)}</b>
+                    </span>
+                    <span className="ability-list-description">
+                      {detail ? (
+                        <>
+                          <span lang={description.language}>{description.text || '—'}</span>
+                          {translationMissing && (
+                            <span className="translation-warning">
+                              <TriangleAlert size={16} aria-hidden="true" />
+                              <span className="translation-tooltip" id={tooltipId} role="tooltip">
+                                {warningText}
+                              </span>
+                            </span>
+                          )}
+                        </>
+                      ) : abilityDetails.loading ? (
+                        <i className="ability-description-skeleton skeleton" />
+                      ) : (
+                        '—'
+                      )}
+                    </span>
+                    <ChevronRight aria-hidden="true" />
+                  </Link>
+                )
+              }
+              return (
+                <Link to={itemRoute(item.name)} key={item.name}>
+                  <span className="data-index">{hasValidId ? `#${item.id.padStart(3, '0')}` : '—'}</span>
+                  <span
+                    className={`data-resource-icon${damageClass ? ` damage-class-resource-icon damage-${damageClass}` : ''}`}
+                  >
+                    {resource === 'item' ? (
+                      <ItemImage
+                        name={item.name}
+                        fallbackIcon={ResourceIcon}
+                        alt=""
+                        width="30"
+                        height="30"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : damageClass ? (
+                      <DamageClassIcon value={damageClass} width="25" height="20" />
+                    ) : sprite ? (
+                      <img
+                        className={resource === 'pokemon' ? 'pokemon-artwork' : undefined}
+                        src={sprite}
+                        alt=""
+                        width="30"
+                        height="30"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : (
+                      <ResourceIcon size={17} />
+                    )}
+                  </span>
+                  {resourceName(item.name)}
+                  <ChevronRight />
+                </Link>
+              )
+            })}
+          </div>
+          {!loading && !detailsPending && !error && !filtered.length && (
+            <EmptyState icon={<Search />} title={t('resource.emptyPage')}>
+              <button
+                className="button secondary"
+                onClick={() => {
+                  const next = new URLSearchParams(searchParams)
+                  next.delete('q')
+                  next.delete('mechanic')
+                  next.delete('offset')
+                  next.delete('sort')
+                  next.delete('direction')
+                  columns.forEach(({ key }) => next.delete(`filter.${key}`))
+                  setSearchParams(next, { replace: true })
+                }}
+              >
+                {t('ui.clearSearch')}
+              </button>
+            </EmptyState>
+          )}
+          {resultCount > LIMIT && pagination('bottom')}
+        </>
       )}
-      {resultCount > LIMIT && pagination('bottom')}
     </section>
   )
 }
