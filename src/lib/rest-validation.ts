@@ -304,6 +304,34 @@ export function parseMoveLearners(value: unknown) {
     value,
   )
 }
+export function parseAbilityPokemon(value: unknown) {
+  return parse(
+    z.object({
+      id: integer().min(1),
+      name,
+      pokemon: z
+        .array(
+          z.object({
+            is_hidden: z.boolean(),
+            slot: integer(10),
+            pokemon: ref,
+          }),
+        )
+        .max(2000),
+    }),
+    value,
+  )
+}
+export function parseSpeciesTraitPokemon(value: unknown) {
+  return parse(
+    z.object({
+      id: integer().min(1),
+      name,
+      pokemon_species: refs(2000),
+    }),
+    value,
+  )
+}
 export function parseResourceList(value: unknown): ApiList {
   const schema = z.object({
     count: integer(100_000),

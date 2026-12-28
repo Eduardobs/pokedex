@@ -1,4 +1,4 @@
-import { ArrowLeftRight, ArrowRight, Search, Swords, Target, Zap, Package } from 'lucide-react'
+import { ArrowLeftRight, ArrowRight, Search, SlidersHorizontal, Swords, Target, Zap, Package } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { CSSProperties } from 'react'
 import { EmptyState } from '../components/FeedbackState'
@@ -59,6 +59,10 @@ export function ExplorePage() {
         }
       />
       <nav className="quick-tools" aria-label={t('ui.quickTools')}>
+        <Link className="button secondary" to="/advanced-search">
+          <SlidersHorizontal size={18} aria-hidden="true" />
+          {t('nav.advancedSearch')}
+        </Link>
         <Link className="button secondary" to="/explore/move">
           <Swords size={18} aria-hidden="true" />
           {t('move.name')}

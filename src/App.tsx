@@ -14,6 +14,7 @@ function lazyPage<T extends Record<string, ComponentType>>(load: () => Promise<T
 const TeamsPage = lazyPage(() => import('./pages/TeamsPage'), 'TeamsPage')
 const BattlePage = lazy(() => import('./pages/BattlePage'))
 const PokedexPage = lazyPage(() => import('./pages/PokedexPage'), 'PokedexPage')
+const AdvancedSearchPage = lazyPage(() => import('./pages/AdvancedSearchPage'), 'AdvancedSearchPage')
 const PokemonDetailPage = lazyPage(() => import('./pages/PokemonDetailPage'), 'PokemonDetailPage')
 const FormsPage = lazyPage(() => import('./pages/FormsPage'), 'FormsPage')
 const GenderDifferencesPage = lazyPage(() => import('./pages/GenderDifferencesPage'), 'GenderDifferencesPage')
@@ -44,6 +45,7 @@ export default function App() {
             <Route element={<Layout />}>
               <Route index element={<HomePage />} />
               <Route path="pokemon" element={<PokedexPage />} />
+              <Route path="advanced-search" element={<AdvancedSearchPage />} />
               <Route path="pokemon/:name" element={<PokemonDetailPage />} />
               <Route path="forms" element={<FormsPage />} />
               <Route path="gender-differences" element={<GenderDifferencesPage />} />

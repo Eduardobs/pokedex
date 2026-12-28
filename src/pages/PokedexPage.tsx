@@ -1,6 +1,18 @@
 import { parseApiList } from '../lib/rest-validation'
-import { Bone, Clock, Crown, Filter, GitCompareArrows, Layers3, Orbit, Search, Sprout } from 'lucide-react'
+import {
+  Bone,
+  Clock,
+  Crown,
+  Filter,
+  GitCompareArrows,
+  Layers3,
+  Orbit,
+  Search,
+  SlidersHorizontal,
+  Sprout,
+} from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { EvolutionLineCard } from '../components/EvolutionLineCard'
 import { EmptyState, InlineRetryError } from '../components/FeedbackState'
 import { CardSkeleton } from '../components/Loading'
@@ -389,6 +401,14 @@ export function PokedexPage() {
         onClearFilters={clearSearchParams}
         shiny={shiny}
         onShinyChange={setShiny}
+        extraStatus={
+          <div style={{ marginTop: 12, display: 'flex', justifyContent: 'flex-end' }}>
+            <Link className="button secondary" to="/advanced-search">
+              <SlidersHorizontal size={16} aria-hidden="true" />
+              {t('advancedSearch.openFromPokedex')}
+            </Link>
+          </div>
+        }
       />
       {group !== 'all' && (
         <div className="special-group-banner" role="region" aria-label={t(`pokedex.group.${group}`)}>

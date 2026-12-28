@@ -29,6 +29,7 @@ type PokemonProps = {
   details?: PokemonCardDetails
   loadError?: boolean
   onRetry?: () => void
+  linkState?: { fromCatalog: 'forms' | 'advanced-search'; search?: string }
   resource?: never
   category?: never
 }
@@ -63,7 +64,7 @@ type PokemonCardViewProps = {
   variation?: string
   impact?: FormGameplayImpact
   impactLabel?: string
-  linkState?: { fromCatalog: 'forms' }
+  linkState?: { fromCatalog: 'forms' | 'advanced-search'; search?: string }
   typeFallback?: ReactNode
   footer?: ReactNode
 }
@@ -163,6 +164,7 @@ function PokemonSummaryCard({
   sortMetric,
   groupBadge,
   shiny = false,
+  linkState,
 }: PokemonProps) {
   const { isFavorite, toggle } = useFavoritesData()
   const { t } = useLanguage()
@@ -185,6 +187,7 @@ function PokemonSummaryCard({
       displayName={displayName}
       sortMetric={sortMetric}
       groupBadge={groupBadge}
+      linkState={linkState}
       types={detail?.types ?? []}
       artwork={
         <img
@@ -385,7 +388,11 @@ function arePokemonCardPropsEqual(previous: Props, next: Props) {
     previous.sortMetric?.value === next.sortMetric?.value &&
     previous.groupBadge?.label === next.groupBadge?.label &&
     previous.groupBadge?.title === next.groupBadge?.title &&
-    previous.groupBadge?.tone === next.groupBadge?.tone
+    previous.groupBadge?.tone === next.groupBadge?.tone &&
+    (!previous.resource && !next.resource
+      ? previous.linkState?.fromCatalog === next.linkState?.fromCatalog &&
+        previous.linkState?.search === next.linkState?.search
+      : true)
   )
 }
 

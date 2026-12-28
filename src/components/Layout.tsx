@@ -11,6 +11,7 @@ import {
   Moon,
   NotebookTabs,
   Search,
+  SlidersHorizontal,
   Swords,
   Target,
   UsersRound,
@@ -81,35 +82,37 @@ export function Layout() {
                 ? t('pokedex.title')
                 : location.pathname === '/pokemon'
                   ? t('nav.pokedex')
-                  : location.pathname === '/forms'
-                    ? t('nav.forms')
-                    : location.pathname === '/gender-differences'
-                      ? t('genderDifferences.title')
-                      : location.pathname === '/types-table'
-                        ? t('typesTable.title')
-                        : location.pathname === '/version-exclusives'
-                          ? t('versionExclusives.title')
-                          : location.pathname === '/maps/kanto'
-                            ? t('maps.kantoTitle')
-                            : location.pathname === '/maps/paldea'
-                              ? t('maps.paldeaTitle')
-                              : location.pathname === '/maps/kitakami'
-                                ? t('maps.kitakamiTitle')
-                                : location.pathname === '/maps/terrarium'
-                                  ? t('maps.terrariumTitle')
-                                  : location.pathname === '/maps/hisui-region'
-                                    ? t('maps.hisuiTitle')
-                                    : location.pathname === '/maps/lumiose-city'
-                                      ? t('maps.lumioseTitle')
-                                      : location.pathname === '/maps'
-                                        ? t('maps.title')
-                                        : location.pathname === '/favorites'
-                                          ? t('nav.favorites')
-                                          : location.pathname.startsWith('/explore')
-                                            ? t('nav.explore')
-                                            : location.pathname === '/'
-                                              ? 'Atlas Pokémon'
-                                              : t('error.notFoundTitle')
+                  : location.pathname === '/advanced-search'
+                    ? t('advancedSearch.title')
+                    : location.pathname === '/forms'
+                      ? t('nav.forms')
+                      : location.pathname === '/gender-differences'
+                        ? t('genderDifferences.title')
+                        : location.pathname === '/types-table'
+                          ? t('typesTable.title')
+                          : location.pathname === '/version-exclusives'
+                            ? t('versionExclusives.title')
+                            : location.pathname === '/maps/kanto'
+                              ? t('maps.kantoTitle')
+                              : location.pathname === '/maps/paldea'
+                                ? t('maps.paldeaTitle')
+                                : location.pathname === '/maps/kitakami'
+                                  ? t('maps.kitakamiTitle')
+                                  : location.pathname === '/maps/terrarium'
+                                    ? t('maps.terrariumTitle')
+                                    : location.pathname === '/maps/hisui-region'
+                                      ? t('maps.hisuiTitle')
+                                      : location.pathname === '/maps/lumiose-city'
+                                        ? t('maps.lumioseTitle')
+                                        : location.pathname === '/maps'
+                                          ? t('maps.title')
+                                          : location.pathname === '/favorites'
+                                            ? t('nav.favorites')
+                                            : location.pathname.startsWith('/explore')
+                                              ? t('nav.explore')
+                                              : location.pathname === '/'
+                                                ? 'Atlas Pokémon'
+                                                : t('error.notFoundTitle')
   const routeDescription =
     location.pathname === '/battle'
       ? t('battle.description')
@@ -125,23 +128,25 @@ export function Layout() {
                 ? t('pokedex.description')
                 : location.pathname === '/pokemon'
                   ? t('pokedex.description')
-                  : location.pathname === '/forms'
-                    ? t('forms.description')
-                    : location.pathname === '/gender-differences'
-                      ? t('genderDifferences.description')
-                      : location.pathname === '/types-table'
-                        ? t('typesTable.description')
-                        : location.pathname === '/version-exclusives'
-                          ? t('versionExclusives.description')
-                          : location.pathname.startsWith('/maps')
-                            ? t('maps.description')
-                            : location.pathname === '/favorites'
-                              ? t('favorites.description')
-                              : location.pathname.startsWith('/explore')
-                                ? t('explore.description')
-                                : location.pathname === '/'
-                                  ? t('home.description')
-                                  : t('error.notFoundDesc')
+                  : location.pathname === '/advanced-search'
+                    ? t('advancedSearch.description')
+                    : location.pathname === '/forms'
+                      ? t('forms.description')
+                      : location.pathname === '/gender-differences'
+                        ? t('genderDifferences.description')
+                        : location.pathname === '/types-table'
+                          ? t('typesTable.description')
+                          : location.pathname === '/version-exclusives'
+                            ? t('versionExclusives.description')
+                            : location.pathname.startsWith('/maps')
+                              ? t('maps.description')
+                              : location.pathname === '/favorites'
+                                ? t('favorites.description')
+                                : location.pathname.startsWith('/explore')
+                                  ? t('explore.description')
+                                  : location.pathname === '/'
+                                    ? t('home.description')
+                                    : t('error.notFoundDesc')
 
   useEffect(() => {
     if (previousPathnameRef.current === location.pathname) return
@@ -282,6 +287,7 @@ export function Layout() {
     if (group === 'pokedex')
       return (
         location.pathname.startsWith('/pokemon') ||
+        location.pathname === '/advanced-search' ||
         location.pathname === '/forms' ||
         location.pathname === '/gender-differences' ||
         location.pathname === '/favorites'
@@ -386,6 +392,9 @@ export function Layout() {
             <div className="nav-group-menu" id="pokedex-navigation-group">
               <NavLink to="/pokemon" onClick={closeNavigation}>
                 <NotebookTabs size={17} aria-hidden="true" /> {t('nav.pokedex')}
+              </NavLink>
+              <NavLink to="/advanced-search" onClick={closeNavigation}>
+                <SlidersHorizontal size={17} aria-hidden="true" /> {t('nav.advancedSearch')}
               </NavLink>
               <NavLink to="/forms" onClick={closeNavigation}>
                 <Layers3 size={17} aria-hidden="true" /> {t('nav.forms')}

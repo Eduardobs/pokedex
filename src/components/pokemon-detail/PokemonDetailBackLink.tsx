@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { useLanguage } from '../../contexts/LanguageContext'
 import { parseVersionPairId } from '../../data/version-exclusives'
+import { parseAdvancedSearchParams, serializeAdvancedSearchParams } from '../../lib/advanced-search'
 
 type DetailLocationState = {
   fromCatalog?: unknown
@@ -34,6 +35,14 @@ function buildGenderDifferencesBackPath(rawSearch: unknown) {
   return query ? `/gender-differences?${query}` : '/gender-differences'
 }
 
+function buildAdvancedSearchBackPath(rawSearch: unknown) {
+  if (typeof rawSearch !== 'string' || !rawSearch) return '/advanced-search'
+  const incoming = new URLSearchParams(rawSearch.startsWith('?') ? rawSearch.slice(1) : rawSearch)
+  const { query } = parseAdvancedSearchParams(incoming)
+  const safeQuery = serializeAdvancedSearchParams(query).toString()
+  return safeQuery ? `/advanced-search?${safeQuery}` : '/advanced-search'
+}
+
 export function PokemonDetailBackLink() {
   const { t } = useLanguage()
   const { state } = useLocation()
@@ -41,6 +50,15 @@ export function PokemonDetailBackLink() {
   const fromForms = locationState?.fromCatalog === 'forms'
   const fromVersionExclusives = locationState?.fromCatalog === 'version-exclusives'
   const fromGenderDifferences = locationState?.fromCatalog === 'gender-differences'
+  const fromAdvancedSearch = locationState?.fromCatalog === 'advanced-search'
+
+  if (fromAdvancedSearch) {
+    return (
+      <Link to={buildAdvancedSearchBackPath(locationState?.search)} className="back-link">
+        <ArrowLeft aria-hidden="true" /> {t('nav.advancedSearch')}
+      </Link>
+    )
+  }
 
   if (fromGenderDifferences) {
     return (
