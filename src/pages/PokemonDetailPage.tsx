@@ -1,5 +1,5 @@
 import { parsePokemon, parseSpecies, parseEvolutionChain, parsePokemonType, parseApiList } from '../lib/rest-validation'
-import { ArrowLeft, ArrowLeftRight, ChevronRight, Gamepad2, Heart, Ruler, Sparkles, Weight } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, ChevronRight, Gamepad2, Heart, Ruler, Sparkles, Target, Weight } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { FEATURE_FLAGS } from '../config/feature-flags'
@@ -268,6 +268,13 @@ export function PokemonDetailPage() {
               >
                 <ArrowLeftRight size={17} aria-hidden="true" />
                 {t('detail.compareWith')}
+              </Link>
+              <Link
+                className="button secondary detail-compare-link"
+                to={`/catch-calculator?pokemon=${encodeURIComponent(pokemon.name)}`}
+              >
+                <Target size={17} aria-hidden="true" />
+                {t('detail.catchCalculator')}
               </Link>
             </div>
           </div>

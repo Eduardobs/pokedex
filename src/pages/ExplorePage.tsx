@@ -1,4 +1,4 @@
-import { ArrowLeftRight, ArrowRight, Search, Swords, Zap, Package } from 'lucide-react'
+import { ArrowLeftRight, ArrowRight, Search, Swords, Target, Zap, Package } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { CSSProperties } from 'react'
 import { EmptyState } from '../components/FeedbackState'
@@ -77,6 +77,10 @@ export function ExplorePage() {
         <Link className="button secondary" to="/compare-pokemon">
           <ArrowLeftRight size={18} aria-hidden="true" />
           {t('pokemonComparison.title')}
+        </Link>
+        <Link className="button secondary" to="/catch-calculator">
+          <Target size={18} aria-hidden="true" />
+          {t('catchCalculator.title')}
         </Link>
         <Link className="button secondary" to="/version-exclusives">
           <ArrowLeftRight size={18} aria-hidden="true" />
