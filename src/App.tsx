@@ -21,6 +21,7 @@ const ResourceListPage = lazyPage(() => import('./pages/ResourceListPage'), 'Res
 const ResourceDetailPage = lazyPage(() => import('./pages/ResourceDetailPage'), 'ResourceDetailPage')
 const FavoritesPage = lazyPage(() => import('./pages/FavoritesPage'), 'FavoritesPage')
 const TypesTablePage = lazyPage(() => import('./pages/TypesTablePage'), 'TypesTablePage')
+const VersionExclusivesPage = lazyPage(() => import('./pages/VersionExclusivesPage'), 'VersionExclusivesPage')
 const MoveComparisonPage = lazyPage(() => import('./pages/MoveComparisonPage'), 'MoveComparisonPage')
 const MapsPage = lazyPage(() => import('./pages/MapsPage'), 'MapsPage')
 const KantoMapPage = lazyPage(() => import('./pages/KantoMapPage'), 'KantoMapPage')
@@ -50,6 +51,7 @@ export default function App() {
               <Route path="favorites" element={<FavoritesPage />} />
               <Route path="compare-moves" element={<MoveComparisonPage />} />
               <Route path="types-table" element={<TypesTablePage />} />
+              <Route path="version-exclusives" element={<VersionExclusivesPage />} />
               {FEATURE_FLAGS.mapGenieIntegration && (
                 <>
                   <Route path="maps" element={<MapsPage />} />

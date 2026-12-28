@@ -1,4 +1,5 @@
 import {
+  ArrowLeftRight,
   Check,
   ChevronDown,
   Compass,
@@ -79,27 +80,29 @@ export function Layout() {
                 ? t('nav.forms')
                 : location.pathname === '/types-table'
                   ? t('typesTable.title')
-                  : location.pathname === '/maps/kanto'
-                    ? t('maps.kantoTitle')
-                    : location.pathname === '/maps/paldea'
-                      ? t('maps.paldeaTitle')
-                      : location.pathname === '/maps/kitakami'
-                        ? t('maps.kitakamiTitle')
-                        : location.pathname === '/maps/terrarium'
-                          ? t('maps.terrariumTitle')
-                          : location.pathname === '/maps/hisui-region'
-                            ? t('maps.hisuiTitle')
-                            : location.pathname === '/maps/lumiose-city'
-                              ? t('maps.lumioseTitle')
-                              : location.pathname === '/maps'
-                                ? t('maps.title')
-                                : location.pathname === '/favorites'
-                                  ? t('nav.favorites')
-                                  : location.pathname.startsWith('/explore')
-                                    ? t('nav.explore')
-                                    : location.pathname === '/'
-                                      ? 'Atlas Pokémon'
-                                      : t('error.notFoundTitle')
+                  : location.pathname === '/version-exclusives'
+                    ? t('versionExclusives.title')
+                    : location.pathname === '/maps/kanto'
+                      ? t('maps.kantoTitle')
+                      : location.pathname === '/maps/paldea'
+                        ? t('maps.paldeaTitle')
+                        : location.pathname === '/maps/kitakami'
+                          ? t('maps.kitakamiTitle')
+                          : location.pathname === '/maps/terrarium'
+                            ? t('maps.terrariumTitle')
+                            : location.pathname === '/maps/hisui-region'
+                              ? t('maps.hisuiTitle')
+                              : location.pathname === '/maps/lumiose-city'
+                                ? t('maps.lumioseTitle')
+                                : location.pathname === '/maps'
+                                  ? t('maps.title')
+                                  : location.pathname === '/favorites'
+                                    ? t('nav.favorites')
+                                    : location.pathname.startsWith('/explore')
+                                      ? t('nav.explore')
+                                      : location.pathname === '/'
+                                        ? 'Atlas Pokémon'
+                                        : t('error.notFoundTitle')
   const routeDescription =
     location.pathname === '/battle'
       ? t('battle.description')
@@ -115,15 +118,17 @@ export function Layout() {
                 ? t('forms.description')
                 : location.pathname === '/types-table'
                   ? t('typesTable.description')
-                  : location.pathname.startsWith('/maps')
-                    ? t('maps.description')
-                    : location.pathname === '/favorites'
-                      ? t('favorites.description')
-                      : location.pathname.startsWith('/explore')
-                        ? t('explore.description')
-                        : location.pathname === '/'
-                          ? t('home.description')
-                          : t('error.notFoundDesc')
+                  : location.pathname === '/version-exclusives'
+                    ? t('versionExclusives.description')
+                    : location.pathname.startsWith('/maps')
+                      ? t('maps.description')
+                      : location.pathname === '/favorites'
+                        ? t('favorites.description')
+                        : location.pathname.startsWith('/explore')
+                          ? t('explore.description')
+                          : location.pathname === '/'
+                            ? t('home.description')
+                            : t('error.notFoundDesc')
 
   useEffect(() => {
     if (previousPathnameRef.current === location.pathname) return
@@ -269,6 +274,7 @@ export function Layout() {
       return (
         location.pathname.startsWith('/explore') ||
         location.pathname === '/types-table' ||
+        location.pathname === '/version-exclusives' ||
         location.pathname.startsWith('/maps')
       )
     return location.pathname === '/teams' || location.pathname === '/battle'
@@ -389,6 +395,9 @@ export function Layout() {
               </NavLink>
               <NavLink to="/types-table" onClick={closeNavigation}>
                 <Grid3X3 size={17} aria-hidden="true" /> {t('nav.types')}
+              </NavLink>
+              <NavLink to="/version-exclusives" onClick={closeNavigation}>
+                <ArrowLeftRight size={17} aria-hidden="true" /> {t('nav.versionExclusives')}
               </NavLink>
               {FEATURE_FLAGS.mapGenieIntegration && (
                 <NavLink to="/maps" onClick={closeNavigation}>

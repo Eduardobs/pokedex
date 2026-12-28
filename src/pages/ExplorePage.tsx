@@ -1,4 +1,4 @@
-import { ArrowRight, Search, Swords, Zap, Package } from 'lucide-react'
+import { ArrowLeftRight, ArrowRight, Search, Swords, Zap, Package } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { CSSProperties } from 'react'
 import { EmptyState } from '../components/FeedbackState'
@@ -73,6 +73,10 @@ export function ExplorePage() {
         </Link>
         <Link className="button secondary" to="/compare-moves">
           {t('tools.compare')}
+        </Link>
+        <Link className="button secondary" to="/version-exclusives">
+          <ArrowLeftRight size={18} aria-hidden="true" />
+          {t('nav.versionExclusives')}
         </Link>
       </nav>
       <div className="explore-directory-toolbar">
