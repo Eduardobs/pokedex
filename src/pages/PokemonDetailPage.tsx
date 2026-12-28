@@ -1,5 +1,5 @@
 import { parsePokemon, parseSpecies, parseEvolutionChain, parsePokemonType, parseApiList } from '../lib/rest-validation'
-import { ArrowLeft, ChevronRight, Gamepad2, Heart, Ruler, Sparkles, Weight } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, ChevronRight, Gamepad2, Heart, Ruler, Sparkles, Weight } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { FEATURE_FLAGS } from '../config/feature-flags'
@@ -260,6 +260,15 @@ export function PokemonDetailPage() {
                 <small>{t('detail.baseExp')}</small>
                 <b>{pokemon.base_experience == null ? '—' : formatNumber(pokemon.base_experience, language)}</b>
               </span>
+            </div>
+            <div className="detail-actions-row">
+              <Link
+                className="button secondary detail-compare-link"
+                to={`/compare-pokemon?pokemon=${encodeURIComponent(pokemon.name)}`}
+              >
+                <ArrowLeftRight size={17} aria-hidden="true" />
+                {t('detail.compareWith')}
+              </Link>
             </div>
           </div>
           <div className="detail-visual">

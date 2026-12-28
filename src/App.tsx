@@ -24,6 +24,7 @@ const FavoritesPage = lazyPage(() => import('./pages/FavoritesPage'), 'Favorites
 const TypesTablePage = lazyPage(() => import('./pages/TypesTablePage'), 'TypesTablePage')
 const VersionExclusivesPage = lazyPage(() => import('./pages/VersionExclusivesPage'), 'VersionExclusivesPage')
 const MoveComparisonPage = lazyPage(() => import('./pages/MoveComparisonPage'), 'MoveComparisonPage')
+const PokemonComparisonPage = lazyPage(() => import('./pages/PokemonComparisonPage'), 'PokemonComparisonPage')
 const MapsPage = lazyPage(() => import('./pages/MapsPage'), 'MapsPage')
 const KantoMapPage = lazyPage(() => import('./pages/KantoMapPage'), 'KantoMapPage')
 const PaldeaMapPage = lazyPage(() => import('./pages/PaldeaMapPage'), 'PaldeaMapPage')
@@ -52,6 +53,7 @@ export default function App() {
               {FEATURE_FLAGS.battle && <Route path="battle" element={<BattlePage />} />}
               <Route path="favorites" element={<FavoritesPage />} />
               <Route path="compare-moves" element={<MoveComparisonPage />} />
+              <Route path="compare-pokemon" element={<PokemonComparisonPage />} />
               <Route path="types-table" element={<TypesTablePage />} />
               <Route path="version-exclusives" element={<VersionExclusivesPage />} />
               {FEATURE_FLAGS.mapGenieIntegration && (

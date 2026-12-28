@@ -64,3 +64,23 @@ it('supports a calculated-stat scale and a contextual class', () => {
   expect(container.querySelector('.team-calculated-radar')).toBeInTheDocument()
   expect(container.querySelector('.radar-area')).toHaveAttribute('points', expect.stringContaining('190.0,108.0'))
 })
+
+it('renders overlaid multi-series polygons and legend for Pokémon comparison', () => {
+  const otherStats = stats.map((stat) => ({ ...stat, base_stat: stat.base_stat + 30 }))
+  const { container } = render(
+    <BaseStatsRadar
+      series={[
+        { id: 'bulbasaur', label: 'Bulbasaur', color: '#0f766e', stats },
+        { id: 'ivysaur', label: 'Ivysaur', color: '#dc2626', stats: otherStats },
+      ]}
+      statNames={{ hp: 'HP', attack: 'Ataque' }}
+      label="Comparação de atributos"
+    />,
+  )
+
+  expect(container.querySelectorAll('.radar-series-area')).toHaveLength(2)
+  expect(container.querySelector('desc')).toHaveTextContent(/Bulbasaur: HP 45/)
+  expect(container.querySelector('desc')).toHaveTextContent(/Ivysaur: HP 75/)
+  expect(screen.getByText('Bulbasaur')).toBeVisible()
+  expect(screen.getByText('Ivysaur')).toBeVisible()
+})

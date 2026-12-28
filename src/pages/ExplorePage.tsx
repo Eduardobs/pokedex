@@ -74,6 +74,10 @@ export function ExplorePage() {
         <Link className="button secondary" to="/compare-moves">
           {t('tools.compare')}
         </Link>
+        <Link className="button secondary" to="/compare-pokemon">
+          <ArrowLeftRight size={18} aria-hidden="true" />
+          {t('pokemonComparison.title')}
+        </Link>
         <Link className="button secondary" to="/version-exclusives">
           <ArrowLeftRight size={18} aria-hidden="true" />
           {t('nav.versionExclusives')}

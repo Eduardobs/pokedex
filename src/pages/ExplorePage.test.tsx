@@ -43,6 +43,7 @@ describe('ExplorePage', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('?q=classes+de+dano')
     expect(screen.getByRole('heading', { level: 2, name: 'Combate' })).toBeVisible()
     expect(screen.getByRole('link', { name: /Classes de dano/ })).toHaveAttribute('href', '/explore/move-damage-class')
+    expect(screen.getByRole('link', { name: /Comparar Pokémon/ })).toHaveAttribute('href', '/compare-pokemon')
     expect(screen.queryByRole('heading', { level: 2, name: 'Itens' })).not.toBeInTheDocument()
   })
 
