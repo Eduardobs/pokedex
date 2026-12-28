@@ -2,6 +2,7 @@ import { API_BASE_URL } from '../config/app'
 import { FormConditions } from '../components/FormConditions'
 import { ExperiencePlanner } from '../components/ExperiencePlanner'
 import { ItemPrices } from '../components/ItemPrices'
+import { MoveMechanicDetails } from '../components/MoveMechanicDetails'
 import { MoveSupplementalDetails } from '../components/MoveSupplementalDetails'
 import { VersionDescriptions } from '../components/VersionDescriptions'
 import { ArrowLeft, Braces, ExternalLink, Zap } from 'lucide-react'
@@ -149,6 +150,13 @@ export function ResourceDetailPage() {
         </a>
       </header>
       <VersionDescriptions key={resourcePath} entries={data.flavor_text_entries} />
+      {resource === 'move' && typeof data.name === 'string' && (
+        <MoveMechanicDetails
+          moveName={data.name}
+          priority={typeof data.priority === 'number' ? data.priority : null}
+          learnedByPokemon={data.learned_by_pokemon}
+        />
+      )}
       {resource === 'move' && typeof data.name === 'string' && <MoveSupplementalDetails moveName={data.name} />}
       {resource === 'item' && <ItemPrices key={resourcePath} value={data.prices} />}
       {resource === 'pokemon-form' && <FormConditions conditions={data.trigger_conditions} />}

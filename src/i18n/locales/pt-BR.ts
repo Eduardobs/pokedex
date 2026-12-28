@@ -1740,6 +1740,67 @@ export const ptBR = {
   'typesTable.noSecond': 'Sem segundo tipo',
   'typesTable.result': 'Multiplicador resultante',
   'typesTable.tapHint': 'Toque em uma célula para preencher a calculadora e manter o destaque.',
+  'moveMechanics.filterTitle': 'Agrupamentos mecânicos',
+  'moveMechanics.filterRegion': 'Filtrar movimentos por propriedade mecânica',
+  'moveMechanics.allMoves': 'Todos os movimentos',
+  'moveMechanics.clearFilter': 'Limpar filtro',
+  'moveMechanics.interactingAbilities': 'Habilidades que interagem',
+  'moveMechanics.interactingItems': 'Itens que interagem',
+  'moveMechanics.signatureScopeNote':
+    'Inclui golpes exclusivos de uma única espécie e golpes restritos a uma única linha evolutiva.',
+  'moveMechanics.detailTitle': 'Propriedades mecânicas',
+  'moveMechanics.detailDescription':
+    'Flags de batalha ativas para este movimento. Selecione qualquer etiqueta para listar os golpes do mesmo grupo.',
+  'moveMechanics.detailFlagsLabel': 'Flags mecânicas deste movimento',
+  'moveMechanics.signatureTitle': 'Golpe Exclusivo (Signature Move)',
+  'moveMechanics.signatureScope.species': 'Exclusivo de 1 espécie',
+  'moveMechanics.signatureScope.evolutionLine': 'Exclusivo de 1 linha evolutiva',
+  'moveMechanics.signatureHolders': 'Espécies detentoras:',
+  'moveMechanics.group.sound.label': 'Sonoros',
+  'moveMechanics.group.sound.rule':
+    'Golpes baseados em som atravessam Substitute, mas são bloqueados por Soundproof e impedidos por Throat Chop.',
+  'moveMechanics.group.punch.label': 'Soco',
+  'moveMechanics.group.punch.rule':
+    'Golpes de soco recebem bônus de 20% com Iron Fist e 10% com Punching Glove (que também evita contato direto).',
+  'moveMechanics.group.bite.label': 'Mordida',
+  'moveMechanics.group.bite.rule':
+    'Golpes baseados em mordida têm seu poder aumentado em 50% pela habilidade Strong Jaw.',
+  'moveMechanics.group.slicing.label': 'Corte',
+  'moveMechanics.group.slicing.rule':
+    'Golpes cortantes ou de lâmina têm seu poder aumentado em 50% pela habilidade Sharpness.',
+  'moveMechanics.group.pulse.label': 'Pulso / Aura',
+  'moveMechanics.group.pulse.rule':
+    'Golpes de pulso ou aura recebem bônus de 50% com Mega Launcher (Heal Pulse passa a curar 75% do HP máximo).',
+  'moveMechanics.group.bullet.label': 'Projétil / Bola',
+  'moveMechanics.group.bullet.rule':
+    'Golpes balísticos, de bola ou bomba são completamente anulados pela habilidade Bulletproof.',
+  'moveMechanics.group.contact.label': 'Contato direto',
+  'moveMechanics.group.contact.rule':
+    'Fazem contato físico com o alvo, ativando habilidades e itens reativos; fortalecidos por Tough Claws e evitados por Long Reach ou Protective Pads.',
+  'moveMechanics.group.recoil.label': 'Recuo',
+  'moveMechanics.group.recoil.rule':
+    'Causam dano de recuo ao usuário; ganham bônus de 20% com Reckless e têm o dano de recuo anulado por Rock Head ou Magic Guard.',
+  'moveMechanics.group.drain.label': 'Dreno / Cura',
+  'moveMechanics.group.drain.rule':
+    'Restauram HP diretamente ou drenando o dano causado; ganham prioridade +3 com Triage e são bloqueados por Heal Block.',
+  'moveMechanics.group.multiHit.label': 'Multi-hit',
+  'moveMechanics.group.multiHit.rule':
+    'Acertam várias vezes no mesmo turno, quebrando Focus Sash, Sturdy e Disguise; Skill Link garante o máximo de acertos e Loaded Dice garante 4 a 5.',
+  'moveMechanics.group.priorityPositive.label': 'Prioridade positiva',
+  'moveMechanics.group.priorityPositive.rule':
+    'Agem antes de golpes de prioridade normal, independentemente da Velocidade; golpes ofensivos prioritários são bloqueados por Queenly Majesty, Dazzling, Armor Tail e Psychic Terrain.',
+  'moveMechanics.group.priorityNegative.label': 'Prioridade negativa',
+  'moveMechanics.group.priorityNegative.rule':
+    'Agem depois de golpes de prioridade normal, independentemente da Velocidade — comuns em golpes de troca forçada, contra-ataque e Trick Room.',
+  'moveMechanics.group.ohko.label': 'OHKO',
+  'moveMechanics.group.ohko.rule':
+    'Nocauteiam o alvo instantaneamente ao acertar; falham contra alvos de nível superior ou Sturdy e ignoram modificadores comuns de precisão.',
+  'moveMechanics.group.weatherTerrain.label': 'Clima / Terreno',
+  'moveMechanics.group.weatherTerrain.rule':
+    'Invocam, removem ou escalam diretamente com condições de Clima ou Terreno no campo de batalha.',
+  'moveMechanics.group.signature.label': 'Golpes Exclusivos',
+  'moveMechanics.group.signature.rule':
+    'Movimentos característicos restritos a uma única espécie ou a uma única linha evolutiva na série principal.',
   'moveSupplemental.title': 'Comportamento suplementar',
   'moveSupplemental.description':
     'Regras adicionais usadas na batalha quando a PokéAPI não fornece o comportamento em dados estruturados.',

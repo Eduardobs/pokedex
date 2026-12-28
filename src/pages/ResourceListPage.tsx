@@ -1,4 +1,6 @@
+import { MoveMechanicFilters } from '../components/MoveMechanicFilters'
 import { ResourceListHeader } from '../components/ResourceListHeader'
+import { moveMatchesMechanicGroup, parseMoveMechanicGroup, type MoveMechanicGroupId } from '../lib/move-mechanics'
 import { filterAndSortResourceRows, type ResourceListSort } from '../lib/resource-list-controls'
 import { parseResourceList } from '../lib/rest-validation'
 import { ChevronRight } from 'lucide-react'
@@ -87,9 +89,11 @@ export function ResourceListPage() {
       : 0
   const rawQuery = searchParams.get('q') ?? ''
   const query = rawQuery.slice(0, MAX_QUERY_LENGTH)
+  const rawMechanic = searchParams.get('mechanic') ?? ''
+  const activeMechanic: MoveMechanicGroupId | '' = resource === 'move' ? parseMoveMechanicGroup(rawMechanic) : ''
   const firstRender = useRef(true)
   const searching = Boolean(query.trim())
-  const fullDirectory = searching || columnMode
+  const fullDirectory = searching || columnMode || Boolean(activeMechanic)
   const {
     data: response,
     loading,
@@ -110,13 +114,19 @@ export function ResourceListPage() {
       }),
     [data.results],
   )
-  const matches = useMemo(
-    () => (searching ? items.filter((item) => matchesResource(item.name, item.url, query)) : items),
-    [items, query, searching],
-  )
+  const matches = useMemo(() => {
+    let result = items
+    if (activeMechanic) {
+      result = result.filter((item) => moveMatchesMechanicGroup(item.name, activeMechanic))
+    }
+    if (searching) {
+      result = result.filter((item) => matchesResource(item.name, item.url, query))
+    }
+    return result
+  }, [activeMechanic, items, query, searching])
   const detailItems = useMemo(
-    () => (columnMode ? items : searching ? matches.slice(offset, offset + LIMIT) : matches),
-    [columnMode, items, matches, offset, searching],
+    () => (columnMode ? matches : fullDirectory ? matches.slice(offset, offset + LIMIT) : matches),
+    [columnMode, fullDirectory, matches, offset],
   )
   const moveDetails = useMoveListDetails(resource === 'move' ? detailItems : [], apiLanguage)
   const abilityDetails = useAbilityListDetails(resource === 'ability' ? detailItems : [], apiLanguage)
@@ -164,7 +174,7 @@ export function ResourceListPage() {
     () => (columnMode ? filterAndSortResourceRows(rows, filters, sort, language) : rows),
     [columnMode, filters, language, rows, sort],
   )
-  const collectionKey = JSON.stringify([resource, query, filters, sort, language])
+  const collectionKey = JSON.stringify([resource, query, activeMechanic, filters, sort, language])
   const [knownCount, setKnownCount] = useState({ key: collectionKey, total: 0 })
   const responseCount = fullDirectory ? selectedRows.length : data.count
   if (response && !detailsPending && (knownCount.key !== collectionKey || knownCount.total !== responseCount)) {
@@ -182,14 +192,19 @@ export function ResourceListPage() {
   }, [offset, searching])
   useEffect(() => {
     const normalizedOffset = offset > 0 ? String(offset) : ''
-    if (rawOffset === normalizedOffset && rawQuery === query) return
+    const mechanicChanged = resource === 'move' && rawMechanic !== activeMechanic
+    if (rawOffset === normalizedOffset && rawQuery === query && !mechanicChanged) return
     const next = new URLSearchParams(searchParams)
     if (normalizedOffset) next.set('offset', normalizedOffset)
     else next.delete('offset')
     if (query) next.set('q', query)
     else next.delete('q')
+    if (mechanicChanged) {
+      if (activeMechanic) next.set('mechanic', activeMechanic)
+      else next.delete('mechanic')
+    }
     setSearchParams(next, { replace: true })
-  }, [offset, query, rawOffset, rawQuery, searchParams, setSearchParams])
+  }, [activeMechanic, offset, query, rawMechanic, rawOffset, rawQuery, resource, searchParams, setSearchParams])
   useEffect(() => {
     if (!response || detailsPending || offset === 0 || offset < resultCount) return
     const lastOffset = resultCount > 0 ? Math.floor((resultCount - 1) / LIMIT) * LIMIT : 0
@@ -204,6 +219,13 @@ export function ResourceListPage() {
     next.delete('q')
     if (nextOffset > 0) next.set('offset', String(nextOffset))
     if (nextQuery) next.set('q', nextQuery)
+    setSearchParams(next, { replace: true })
+  }
+  const updateMechanic = (nextMechanic: MoveMechanicGroupId | '') => {
+    const next = new URLSearchParams(searchParams)
+    next.delete('offset')
+    if (nextMechanic) next.set('mechanic', nextMechanic)
+    else next.delete('mechanic')
     setSearchParams(next, { replace: true })
   }
   const updateColumns = (nextFilters: Record<string, string>, nextSort: ResourceListSort) => {
@@ -304,6 +326,7 @@ export function ResourceListPage() {
           <small>{t('ui.collectionSearchHint')}</small>
         </div>
       </div>
+      {resource === 'move' && <MoveMechanicFilters activeGroup={activeMechanic} onSelect={updateMechanic} />}
       <p className="resource-result-summary" role="status">
         {t('resource.collectionCount', { count: formatNumber(resultCount, language) })}
         {query && <span>{t('resource.searchQuery', { query })}</span>}
@@ -497,6 +520,7 @@ export function ResourceListPage() {
             onClick={() => {
               const next = new URLSearchParams(searchParams)
               next.delete('q')
+              next.delete('mechanic')
               next.delete('offset')
               next.delete('sort')
               next.delete('direction')

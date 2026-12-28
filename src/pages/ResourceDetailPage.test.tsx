@@ -285,4 +285,82 @@ describe('ResourceDetailPage berry presentation', () => {
       'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10025.png',
     )
   })
+
+  it('displays mechanical flag badges linking back to the move filter on move detail pages', () => {
+    useApiMock.mockReturnValue({
+      data: {
+        id: 183,
+        name: 'mach-punch',
+        names: [],
+        type: { name: 'fighting', url: `${API_BASE_URL}/type/2/` },
+        damage_class: { name: 'physical', url: `${API_BASE_URL}/move-damage-class/2/` },
+        power: 40,
+        accuracy: 100,
+        pp: 30,
+        priority: 1,
+        target: { name: 'selected-pokemon', url: `${API_BASE_URL}/move-target/10/` },
+      },
+      loading: false,
+      error: null,
+      retry: vi.fn(),
+    })
+
+    render(
+      <MemoryRouter initialEntries={['/explore/move/mach-punch']}>
+        <LanguageProvider>
+          <Routes>
+            <Route path="explore/:resource/:name" element={<ResourceDetailPage />} />
+          </Routes>
+        </LanguageProvider>
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByRole('heading', { name: 'Propriedades mecânicas' })).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Soco' })).toHaveAttribute('href', '/explore/move?mechanic=punch')
+    expect(screen.getByRole('link', { name: 'Contato direto' })).toHaveAttribute(
+      'href',
+      '/explore/move?mechanic=contact',
+    )
+    expect(screen.getByRole('link', { name: 'Prioridade positiva (+1)' })).toHaveAttribute(
+      'href',
+      '/explore/move?mechanic=priority-positive',
+    )
+  })
+
+  it('displays signature move scope and holder species links on signature move detail pages', () => {
+    useApiMock.mockReturnValue({
+      data: {
+        id: 344,
+        name: 'volt-tackle',
+        names: [],
+        type: { name: 'electric', url: `${API_BASE_URL}/type/13/` },
+        damage_class: { name: 'physical', url: `${API_BASE_URL}/move-damage-class/2/` },
+        power: 120,
+        accuracy: 100,
+        pp: 15,
+        priority: 0,
+        target: { name: 'selected-pokemon', url: `${API_BASE_URL}/move-target/10/` },
+      },
+      loading: false,
+      error: null,
+      retry: vi.fn(),
+    })
+
+    render(
+      <MemoryRouter initialEntries={['/explore/move/volt-tackle']}>
+        <LanguageProvider>
+          <Routes>
+            <Route path="explore/:resource/:name" element={<ResourceDetailPage />} />
+          </Routes>
+        </LanguageProvider>
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByText('Golpe Exclusivo (Signature Move)')).toBeVisible()
+    expect(screen.getByText('Exclusivo de 1 linha evolutiva')).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Pichu' })).toHaveAttribute('href', '/pokemon/pichu')
+    expect(screen.getByRole('link', { name: 'Pikachu' })).toHaveAttribute('href', '/pokemon/pikachu')
+    expect(screen.getByRole('link', { name: 'Raichu' })).toHaveAttribute('href', '/pokemon/raichu')
+    expect(screen.getByRole('link', { name: 'Recuo' })).toHaveAttribute('href', '/explore/move?mechanic=recoil')
+  })
 })

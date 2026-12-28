@@ -1748,6 +1748,67 @@ export const es = {
   'typesTable.noSecond': 'Sin segundo tipo',
   'typesTable.result': 'Multiplicador resultante',
   'typesTable.tapHint': 'Toca una celda para completar la calculadora y mantenerla resaltada.',
+  'moveMechanics.filterTitle': 'Agrupaciones mecánicas',
+  'moveMechanics.filterRegion': 'Filtrar movimientos por propiedad mecánica',
+  'moveMechanics.allMoves': 'Todos los movimientos',
+  'moveMechanics.clearFilter': 'Limpiar filtro',
+  'moveMechanics.interactingAbilities': 'Habilidades que interactúan',
+  'moveMechanics.interactingItems': 'Objetos que interactúan',
+  'moveMechanics.signatureScopeNote':
+    'Incluye movimientos exclusivos de una sola especie y movimientos restringidos a una sola línea evolutiva.',
+  'moveMechanics.detailTitle': 'Propiedades mecánicas',
+  'moveMechanics.detailDescription':
+    'Etiquetas de combate activas para este movimiento. Selecciona cualquier etiqueta para explorar los movimientos del mismo grupo.',
+  'moveMechanics.detailFlagsLabel': 'Propiedades mecánicas de este movimiento',
+  'moveMechanics.signatureTitle': 'Movimiento Característico (Signature Move)',
+  'moveMechanics.signatureScope.species': 'Exclusivo de 1 especie',
+  'moveMechanics.signatureScope.evolutionLine': 'Exclusivo de 1 línea evolutiva',
+  'moveMechanics.signatureHolders': 'Especies portadoras:',
+  'moveMechanics.group.sound.label': 'Sonoros',
+  'moveMechanics.group.sound.rule':
+    'Los movimientos de sonido atraviesan Substitute, pero son bloqueados por Soundproof e impedidos por Throat Chop.',
+  'moveMechanics.group.punch.label': 'Puño',
+  'moveMechanics.group.punch.rule':
+    'Los movimientos de puño reciben un 20% más de potencia con Iron Fist y un 10% con Punching Glove (que además evita el contacto directo).',
+  'moveMechanics.group.bite.label': 'Mordisco',
+  'moveMechanics.group.bite.rule':
+    'Los movimientos de mordisco aumentan su potencia en un 50% gracias a la habilidad Strong Jaw.',
+  'moveMechanics.group.slicing.label': 'Corte',
+  'moveMechanics.group.slicing.rule':
+    'Los movimientos cortantes aumentan su potencia en un 50% gracias a la habilidad Sharpness.',
+  'moveMechanics.group.pulse.label': 'Pulso / Aura',
+  'moveMechanics.group.pulse.rule':
+    'Los movimientos de pulso o aura reciben un 50% más de potencia con Mega Launcher (Heal Pulse cura el 75% de los PS máximos).',
+  'moveMechanics.group.bullet.label': 'Proyectil / Bola',
+  'moveMechanics.group.bullet.rule':
+    'Los movimientos balísticos, de bola o bomba son anulados por completo por la habilidad Bulletproof.',
+  'moveMechanics.group.contact.label': 'Contacto directo',
+  'moveMechanics.group.contact.rule':
+    'Hacen contacto físico con el objetivo, activando habilidades y objetos reactivos; potenciados por Tough Claws y evitados por Long Reach o Protective Pads.',
+  'moveMechanics.group.recoil.label': 'Retroceso',
+  'moveMechanics.group.recoil.rule':
+    'Infligen daño de retroceso al usuario; ganan un 20% de potencia con Reckless y su retroceso es anulado por Rock Head o Magic Guard.',
+  'moveMechanics.group.drain.label': 'Drenaje / Curación',
+  'moveMechanics.group.drain.rule':
+    'Restauran PS directamente o drenando el daño causado; obtienen prioridad +3 con Triage y son bloqueados por Heal Block.',
+  'moveMechanics.group.multiHit.label': 'Multigolpe',
+  'moveMechanics.group.multiHit.rule':
+    'Golpean varias veces en un mismo turno, rompiendo Focus Sash, Sturdy y Disguise; Skill Link garantiza el máximo de golpes y Loaded Dice asegura de 4 a 5.',
+  'moveMechanics.group.priorityPositive.label': 'Prioridad positiva',
+  'moveMechanics.group.priorityPositive.rule':
+    'Actúan antes que los movimientos de prioridad normal sin importar la Velocidad; los ataques con prioridad son bloqueados por Queenly Majesty, Dazzling, Armor Tail y Psychic Terrain.',
+  'moveMechanics.group.priorityNegative.label': 'Prioridad negativa',
+  'moveMechanics.group.priorityNegative.rule':
+    'Actúan después de los movimientos de prioridad normal sin importar la Velocidad; habituales en movimientos de cambio forzado, contraataque y Trick Room.',
+  'moveMechanics.group.ohko.label': 'OHKO',
+  'moveMechanics.group.ohko.rule':
+    'Debilitan instantáneamente al objetivo al acertar; fallan contra objetivos de mayor nivel o Sturdy e ignoran los modificadores habituales de precisión.',
+  'moveMechanics.group.weatherTerrain.label': 'Clima / Terreno',
+  'moveMechanics.group.weatherTerrain.rule':
+    'Invocan, eliminan o escalan directamente con las condiciones de Clima o Terreno activas en el combate.',
+  'moveMechanics.group.signature.label': 'Movimientos Característicos',
+  'moveMechanics.group.signature.rule':
+    'Movimientos exclusivos restringidos a una sola especie o a una sola línea evolutiva en la serie principal.',
   'moveSupplemental.title': 'Comportamiento suplementario',
   'moveSupplemental.description':
     'Reglas de combate adicionales utilizadas cuando PokéAPI no proporciona el comportamiento como datos estructurados.',

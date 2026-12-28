@@ -1735,6 +1735,65 @@ export const en = {
   'typesTable.noSecond': 'No second type',
   'typesTable.result': 'Resulting multiplier',
   'typesTable.tapHint': 'Tap a cell to fill the calculator and keep it highlighted.',
+  'moveMechanics.filterTitle': 'Mechanical groups',
+  'moveMechanics.filterRegion': 'Filter moves by mechanical property',
+  'moveMechanics.allMoves': 'All moves',
+  'moveMechanics.clearFilter': 'Clear filter',
+  'moveMechanics.interactingAbilities': 'Interacting abilities',
+  'moveMechanics.interactingItems': 'Interacting items',
+  'moveMechanics.signatureScopeNote':
+    'Includes moves exclusive to a single species as well as moves restricted to a single evolution line.',
+  'moveMechanics.detailTitle': 'Mechanical properties',
+  'moveMechanics.detailDescription':
+    'Active battle flags for this move. Select any badge to browse moves in the same mechanical group.',
+  'moveMechanics.detailFlagsLabel': 'Mechanical flags for this move',
+  'moveMechanics.signatureTitle': 'Signature Move',
+  'moveMechanics.signatureScope.species': 'Exclusive to 1 species',
+  'moveMechanics.signatureScope.evolutionLine': 'Exclusive to 1 evolution line',
+  'moveMechanics.signatureHolders': 'Signature holders:',
+  'moveMechanics.group.sound.label': 'Sound-based',
+  'moveMechanics.group.sound.rule':
+    'Sound-based moves bypass Substitute, but are blocked by Soundproof and prevented while affected by Throat Chop.',
+  'moveMechanics.group.punch.label': 'Punching',
+  'moveMechanics.group.punch.rule':
+    'Punching moves gain a 20% power boost from Iron Fist and a 10% boost from Punching Glove (which also prevents direct contact).',
+  'moveMechanics.group.bite.label': 'Biting',
+  'moveMechanics.group.bite.rule': 'Biting moves have their base power boosted by 50% by the Strong Jaw ability.',
+  'moveMechanics.group.slicing.label': 'Slicing',
+  'moveMechanics.group.slicing.rule': 'Slicing moves have their base power boosted by 50% by the Sharpness ability.',
+  'moveMechanics.group.pulse.label': 'Pulse / Aura',
+  'moveMechanics.group.pulse.rule':
+    'Pulse and aura moves gain a 50% boost from Mega Launcher (Heal Pulse restores 75% of max HP instead of 50%).',
+  'moveMechanics.group.bullet.label': 'Ball & Bomb',
+  'moveMechanics.group.bullet.rule':
+    'Ballistic, ball, and bomb moves are completely negated by the Bulletproof ability.',
+  'moveMechanics.group.contact.label': 'Contact',
+  'moveMechanics.group.contact.rule':
+    'Makes physical contact with the target, triggering contact abilities and items; boosted by Tough Claws and bypassed by Long Reach or Protective Pads.',
+  'moveMechanics.group.recoil.label': 'Recoil',
+  'moveMechanics.group.recoil.rule':
+    'Inflicts recoil damage on the user; boosted by 20% with Reckless and has its recoil negated by Rock Head or Magic Guard.',
+  'moveMechanics.group.drain.label': 'Drain / Healing',
+  'moveMechanics.group.drain.rule':
+    'Restores HP directly or by draining damage dealt; gains +3 priority with Triage and is blocked by Heal Block.',
+  'moveMechanics.group.multiHit.label': 'Multi-strike',
+  'moveMechanics.group.multiHit.rule':
+    'Strikes multiple times in a single turn, breaking Focus Sash, Sturdy, and Disguise; Skill Link maximizes hit count and Loaded Dice guarantees 4–5 hits.',
+  'moveMechanics.group.priorityPositive.label': 'Positive priority',
+  'moveMechanics.group.priorityPositive.rule':
+    'Acts before standard-priority moves regardless of Speed; targeted priority moves are blocked by Queenly Majesty, Dazzling, Armor Tail, and Psychic Terrain.',
+  'moveMechanics.group.priorityNegative.label': 'Negative priority',
+  'moveMechanics.group.priorityNegative.rule':
+    'Acts after standard-priority moves regardless of Speed — common among phasing, counterattack, and Trick Room moves.',
+  'moveMechanics.group.ohko.label': 'OHKO',
+  'moveMechanics.group.ohko.rule':
+    'Instantly knocks out the target if it lands; fails against higher-level targets or Sturdy and ignores standard accuracy modifiers.',
+  'moveMechanics.group.weatherTerrain.label': 'Weather / Terrain',
+  'moveMechanics.group.weatherTerrain.rule':
+    'Summons, clears, or directly scales with active Weather or Terrain conditions on the battlefield.',
+  'moveMechanics.group.signature.label': 'Signature Moves',
+  'moveMechanics.group.signature.rule':
+    'Signature moves restricted to a single species or a single evolution line in the main series.',
   'moveSupplemental.title': 'Supplemental behavior',
   'moveSupplemental.description':
     'Additional battle rules used when PokéAPI does not provide the behavior as structured data.',

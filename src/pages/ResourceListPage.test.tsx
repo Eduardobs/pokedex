@@ -619,4 +619,78 @@ describe('ResourceListPage column controls', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }))
     expect(retry).toHaveBeenCalledOnce()
   })
+
+  it('filters moves by mechanical group, displays rules and ability links, and combines with column filters', () => {
+    useApiMock.mockReturnValue({
+      data: {
+        count: 3,
+        results: [
+          { name: 'hyper-voice', url: `${API_BASE_URL}/move/304/` },
+          { name: 'mach-punch', url: `${API_BASE_URL}/move/183/` },
+          { name: 'fire-punch', url: `${API_BASE_URL}/move/7/` },
+        ],
+      },
+      loading: false,
+      error: null,
+      retry: vi.fn(),
+    })
+    useMoveListDetailsMock.mockReturnValue({
+      data: {
+        'hyper-voice': {
+          id: 304,
+          name: 'hyper-voice',
+          names: [{ name: 'Hyper Voice', language: { name: 'en' } }],
+          type: 'normal',
+          damageClass: 'special',
+          power: 90,
+          accuracy: 100,
+          pp: 10,
+        },
+        'mach-punch': {
+          id: 183,
+          name: 'mach-punch',
+          names: [{ name: 'Mach Punch', language: { name: 'en' } }],
+          type: 'fighting',
+          damageClass: 'physical',
+          power: 40,
+          accuracy: 100,
+          pp: 30,
+        },
+        'fire-punch': {
+          id: 7,
+          name: 'fire-punch',
+          names: [{ name: 'Fire Punch', language: { name: 'en' } }],
+          type: 'fire',
+          damageClass: 'physical',
+          power: 75,
+          accuracy: 100,
+          pp: 15,
+        },
+      },
+      loading: false,
+      error: null,
+      retry: vi.fn(),
+    })
+
+    show('move', '?mechanic=sound')
+
+    expect(screen.getByRole('button', { name: 'Sonoros' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('heading', { name: 'Sonoros' })).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Soundproof' })).toHaveAttribute('href', '/explore/ability/soundproof')
+    expect(screen.getByRole('link', { name: 'Throat Spray' })).toHaveAttribute('href', '/explore/item/throat-spray')
+    expect(screen.getByRole('link', { name: /Hyper Voice/ })).toBeVisible()
+    expect(screen.queryByRole('link', { name: /Mach Punch/ })).not.toBeInTheDocument()
+
+    // Switch to Punching moves and combine with a Type column filter
+    fireEvent.click(screen.getByRole('button', { name: 'Soco' }))
+    expect(screen.getByRole('button', { name: 'Soco' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('link', { name: 'Iron Fist' })).toHaveAttribute('href', '/explore/ability/iron-fist')
+    expect(screen.getByRole('link', { name: /Mach Punch/ })).toBeVisible()
+    expect(screen.getByRole('link', { name: /Fire Punch/ })).toBeVisible()
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Filtrar Tipo' }), { target: { value: 'Fogo' } })
+    expect(screen.getByRole('link', { name: /Fire Punch/ })).toBeVisible()
+    expect(screen.queryByRole('link', { name: /Mach Punch/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Soco' })).toHaveAttribute('aria-pressed', 'true')
+  })
 })
