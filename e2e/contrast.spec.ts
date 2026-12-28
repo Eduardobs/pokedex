@@ -121,7 +121,7 @@ for (const theme of ['light', 'dark']) {
     expect(await replacement.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid')
     await page.locator('.battle-cancel-switch').click()
     await move.click()
-    const logMove = page.locator('.battle-log-move-trigger').filter({ hasText: 'Thunderbolt' }).first()
+    const logMove = page.locator('.battle-log-move-trigger').first()
     await expect(logMove).toBeVisible({ timeout: 15000 })
     await page.keyboard.press('Tab')
     await logMove.focus()

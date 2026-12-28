@@ -147,7 +147,11 @@ test('navigates from Explore to Gender Differences gallery, filters with URL syn
 
   await page.route(`${API_BASE_URL}/**`, async (route) => {
     const path = new URL(route.request().url()).pathname
-    if (path === `${API_BASE_PATH}/pokemon/pikachu` || path === `${API_BASE_PATH}/pokemon/25`) {
+    if (
+      path === `${API_BASE_PATH}/pokemon/pikachu` ||
+      path === `${API_BASE_PATH}/pokemon/25` ||
+      path === `${API_BASE_PATH}/pokemon/25/`
+    ) {
       await route.fulfill({ json: pikachuPokemon })
       return
     }
@@ -157,6 +161,24 @@ test('navigates from Explore to Gender Differences gallery, filters with URL syn
     }
     if (path === `${API_BASE_PATH}/pokemon-species/25/` || path === `${API_BASE_PATH}/pokemon-species/25`) {
       await route.fulfill({ json: pikachuSpecies })
+      return
+    }
+    if (path === `${API_BASE_PATH}/pokemon-form/25/` || path === `${API_BASE_PATH}/pokemon-form/25`) {
+      await route.fulfill({
+        json: {
+          id: 25,
+          name: 'pikachu',
+          form_name: '',
+          is_default: true,
+          is_battle_only: false,
+          is_mega: false,
+          sprites: pikachuPokemon.sprites,
+          pokemon: { name: 'pikachu', url: `${API_BASE_URL}/pokemon/25/` },
+          types: pikachuPokemon.types,
+          names: [],
+          form_names: [],
+        },
+      })
       return
     }
     if (path === `${API_BASE_PATH}/pokemon`) {
@@ -187,7 +209,7 @@ test('navigates from Explore to Gender Differences gallery, filters with URL syn
   })
 
   await page.goto('/#/explore')
-  await page.getByRole('link', { name: 'Diferenças de gênero' }).click()
+  await page.getByRole('link', { name: 'Diferenças de gênero', exact: true }).click()
   await expect(page).toHaveURL(/#\/gender-differences$/)
 
   await expect(page.getByRole('heading', { name: 'Pokémon com diferenças de gênero' })).toBeVisible()
@@ -205,6 +227,6 @@ test('navigates from Explore to Gender Differences gallery, filters with URL syn
   await expect(page.getByAltText('Pikachu — Macho (Normal)')).toBeVisible()
   await expect(page.getByAltText('Pikachu — Fêmea (Normal)')).toBeVisible()
 
-  await page.getByRole('link', { name: 'Diferenças de gênero' }).click()
+  await page.getByRole('link', { name: 'Diferenças de gênero', exact: true }).click()
   await expect(page).toHaveURL(/#\/gender-differences\?shiny=1$/)
 })

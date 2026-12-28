@@ -1394,7 +1394,7 @@
   color: var(--muted);
 }
 .coverage-mult.resist {
-  background: #159b65;
+  background: #127d52;
   color: #fff;
 }
 .coverage-mult.quad-resist {
@@ -1423,7 +1423,7 @@
   color: #c73545;
 }
 .coverage-count.resist {
-  color: #159b65;
+  color: #0e7249;
 }
 .coverage-count.immune {
   color: var(--muted);

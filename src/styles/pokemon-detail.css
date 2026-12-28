@@ -1562,7 +1562,7 @@
   box-shadow: inset 0 0 0 1px var(--accent, #0f766e);
 }
 .weight-tier-step.is-active b {
-  color: var(--accent, #0f766e);
+  color: var(--ink);
 }
 
 .weight-slam-block {
