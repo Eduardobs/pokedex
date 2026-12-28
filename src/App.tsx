@@ -16,6 +16,7 @@ const BattlePage = lazy(() => import('./pages/BattlePage'))
 const PokedexPage = lazyPage(() => import('./pages/PokedexPage'), 'PokedexPage')
 const PokemonDetailPage = lazyPage(() => import('./pages/PokemonDetailPage'), 'PokemonDetailPage')
 const FormsPage = lazyPage(() => import('./pages/FormsPage'), 'FormsPage')
+const GenderDifferencesPage = lazyPage(() => import('./pages/GenderDifferencesPage'), 'GenderDifferencesPage')
 const ExplorePage = lazyPage(() => import('./pages/ExplorePage'), 'ExplorePage')
 const ResourceListPage = lazyPage(() => import('./pages/ResourceListPage'), 'ResourceListPage')
 const ResourceDetailPage = lazyPage(() => import('./pages/ResourceDetailPage'), 'ResourceDetailPage')
@@ -43,6 +44,7 @@ export default function App() {
               <Route path="pokemon" element={<PokedexPage />} />
               <Route path="pokemon/:name" element={<PokemonDetailPage />} />
               <Route path="forms" element={<FormsPage />} />
+              <Route path="gender-differences" element={<GenderDifferencesPage />} />
               <Route path="explore" element={<ExplorePage />} />
               <Route path="explore/:resource" element={<ResourceListPage />} />
               <Route path="explore/:resource/:name" element={<ResourceDetailPage />} />

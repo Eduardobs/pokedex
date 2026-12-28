@@ -135,6 +135,7 @@ This document contains lasting definitions that every change to Atlas Pokémon m
 - Team training offers an explicitly applied Showdown-style estimated EV and Nature spread based on the member's four moves, item, ability, level, and base stats; manual training remains available.
 - The MapGenie integration is controlled by a build-time feature flag and is enabled by default.
 - The Pokémon detail 3D tab is controlled by a build-time feature flag and is enabled by default.
+- The gender differences gallery at `/gender-differences` lists species with `has_gender_differences === true` with side-by-side Male vs. Female sprites, explicit game-sprite fallback notices when high-resolution female artwork is unavailable, and never silently substitutes male sprites for missing female sprites; Pokémon detail pages display the same comparison card whenever `has_gender_differences === true`.
 
 - Record in this section every new lasting, project-wide definition introduced by a request.
 - Write each definition briefly and unambiguously, without temporary implementation details.

@@ -9,6 +9,7 @@ import { Loading } from '../components/Loading'
 import { LocalizedResourceName } from '../components/LocalizedResourceName'
 import { BaseStatsRadar } from '../components/pokemon-detail/BaseStatsRadar'
 import { EvolutionPreview, PokemonEvolution } from '../components/pokemon-detail/PokemonEvolution'
+import { GenderComparisonCard } from '../components/pokemon-detail/GenderComparisonCard'
 import { PokemonBiologyCard } from '../components/pokemon-detail/PokemonBiologyCard'
 import { PokemonDetailBackLink } from '../components/pokemon-detail/PokemonDetailBackLink'
 import { PokemonForms } from '../components/pokemon-detail/PokemonForms'
@@ -483,6 +484,9 @@ export function PokemonDetailPage() {
                 <PokemonBiologyCard species={species} />
               )}
               {species && <TrainingBreedingCard pokemon={pokemon} species={species} />}
+              {species && (
+                <GenderComparisonCard pokemon={pokemon} species={species} shiny={shiny} onShinyChange={setShiny} />
+              )}
               <article className="info-card abilities-card">
                 <h2>{t('detail.abilities')}</h2>
                 {pokemon.abilities.map(({ ability, is_hidden }) => (

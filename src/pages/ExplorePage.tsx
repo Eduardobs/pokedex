@@ -78,6 +78,10 @@ export function ExplorePage() {
           <ArrowLeftRight size={18} aria-hidden="true" />
           {t('nav.versionExclusives')}
         </Link>
+        <Link className="button secondary" to="/gender-differences">
+          <ArrowLeftRight size={18} aria-hidden="true" />
+          {t('nav.genderDifferences')}
+        </Link>
       </nav>
       <div className="explore-directory-toolbar">
         <nav className="explore-group-filters" aria-label={t('resource.groupFilter')}>

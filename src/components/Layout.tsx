@@ -78,31 +78,33 @@ export function Layout() {
               ? t('nav.pokedex')
               : location.pathname === '/forms'
                 ? t('nav.forms')
-                : location.pathname === '/types-table'
-                  ? t('typesTable.title')
-                  : location.pathname === '/version-exclusives'
-                    ? t('versionExclusives.title')
-                    : location.pathname === '/maps/kanto'
-                      ? t('maps.kantoTitle')
-                      : location.pathname === '/maps/paldea'
-                        ? t('maps.paldeaTitle')
-                        : location.pathname === '/maps/kitakami'
-                          ? t('maps.kitakamiTitle')
-                          : location.pathname === '/maps/terrarium'
-                            ? t('maps.terrariumTitle')
-                            : location.pathname === '/maps/hisui-region'
-                              ? t('maps.hisuiTitle')
-                              : location.pathname === '/maps/lumiose-city'
-                                ? t('maps.lumioseTitle')
-                                : location.pathname === '/maps'
-                                  ? t('maps.title')
-                                  : location.pathname === '/favorites'
-                                    ? t('nav.favorites')
-                                    : location.pathname.startsWith('/explore')
-                                      ? t('nav.explore')
-                                      : location.pathname === '/'
-                                        ? 'Atlas Pokémon'
-                                        : t('error.notFoundTitle')
+                : location.pathname === '/gender-differences'
+                  ? t('genderDifferences.title')
+                  : location.pathname === '/types-table'
+                    ? t('typesTable.title')
+                    : location.pathname === '/version-exclusives'
+                      ? t('versionExclusives.title')
+                      : location.pathname === '/maps/kanto'
+                        ? t('maps.kantoTitle')
+                        : location.pathname === '/maps/paldea'
+                          ? t('maps.paldeaTitle')
+                          : location.pathname === '/maps/kitakami'
+                            ? t('maps.kitakamiTitle')
+                            : location.pathname === '/maps/terrarium'
+                              ? t('maps.terrariumTitle')
+                              : location.pathname === '/maps/hisui-region'
+                                ? t('maps.hisuiTitle')
+                                : location.pathname === '/maps/lumiose-city'
+                                  ? t('maps.lumioseTitle')
+                                  : location.pathname === '/maps'
+                                    ? t('maps.title')
+                                    : location.pathname === '/favorites'
+                                      ? t('nav.favorites')
+                                      : location.pathname.startsWith('/explore')
+                                        ? t('nav.explore')
+                                        : location.pathname === '/'
+                                          ? 'Atlas Pokémon'
+                                          : t('error.notFoundTitle')
   const routeDescription =
     location.pathname === '/battle'
       ? t('battle.description')
@@ -116,19 +118,21 @@ export function Layout() {
               ? t('pokedex.description')
               : location.pathname === '/forms'
                 ? t('forms.description')
-                : location.pathname === '/types-table'
-                  ? t('typesTable.description')
-                  : location.pathname === '/version-exclusives'
-                    ? t('versionExclusives.description')
-                    : location.pathname.startsWith('/maps')
-                      ? t('maps.description')
-                      : location.pathname === '/favorites'
-                        ? t('favorites.description')
-                        : location.pathname.startsWith('/explore')
-                          ? t('explore.description')
-                          : location.pathname === '/'
-                            ? t('home.description')
-                            : t('error.notFoundDesc')
+                : location.pathname === '/gender-differences'
+                  ? t('genderDifferences.description')
+                  : location.pathname === '/types-table'
+                    ? t('typesTable.description')
+                    : location.pathname === '/version-exclusives'
+                      ? t('versionExclusives.description')
+                      : location.pathname.startsWith('/maps')
+                        ? t('maps.description')
+                        : location.pathname === '/favorites'
+                          ? t('favorites.description')
+                          : location.pathname.startsWith('/explore')
+                            ? t('explore.description')
+                            : location.pathname === '/'
+                              ? t('home.description')
+                              : t('error.notFoundDesc')
 
   useEffect(() => {
     if (previousPathnameRef.current === location.pathname) return
@@ -268,7 +272,10 @@ export function Layout() {
   const isNavigationGroupActive = (group: 'pokedex' | 'explore' | 'battles') => {
     if (group === 'pokedex')
       return (
-        location.pathname.startsWith('/pokemon') || location.pathname === '/forms' || location.pathname === '/favorites'
+        location.pathname.startsWith('/pokemon') ||
+        location.pathname === '/forms' ||
+        location.pathname === '/gender-differences' ||
+        location.pathname === '/favorites'
       )
     if (group === 'explore')
       return (
@@ -370,6 +377,9 @@ export function Layout() {
               </NavLink>
               <NavLink to="/forms" onClick={closeNavigation}>
                 <Layers3 size={17} aria-hidden="true" /> {t('nav.forms')}
+              </NavLink>
+              <NavLink to="/gender-differences" onClick={closeNavigation}>
+                <ArrowLeftRight size={17} aria-hidden="true" /> {t('nav.genderDifferences')}
               </NavLink>
               <NavLink to="/favorites" onClick={closeNavigation}>
                 <Heart size={17} aria-hidden="true" /> {t('nav.favorites')}{' '}

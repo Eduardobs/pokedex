@@ -1,6 +1,7 @@
 import { parseApiList } from '../lib/rest-validation'
-import { Globe2, Layers3, Maximize2, Search, Sparkles } from 'lucide-react'
+import { ArrowRight, Globe2, Layers3, Maximize2, Search, Sparkles } from 'lucide-react'
 import { useCallback, useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import { ErrorState } from '../components/ErrorState'
 import { EmptyState, InlineRetryError } from '../components/FeedbackState'
 import { CardSkeleton } from '../components/Loading'
@@ -260,6 +261,13 @@ export function FormsPage() {
           </div>
         }
       />
+      <div className="forms-gender-shortcut">
+        <p>{t('genderDifferences.description')}</p>
+        <Link className="button secondary compact-action" to="/gender-differences">
+          {t('nav.genderDifferences')}
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      </div>
       <PokemonCatalogFilters
         className="forms-directory-toolbar"
         idPrefix="form"

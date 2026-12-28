@@ -23,6 +23,10 @@ const refs = (max = 2000) => z.array(ref).max(max)
 const nullableRef = ref.nullable()
 const media = z.string().max(2048).nullable().transform(safePokemonMediaUrl)
 const spritePair = z.object({ front_default: media, front_shiny: media })
+const homeSpriteSet = spritePair.extend({
+  front_female: media.optional(),
+  front_shiny_female: media.optional(),
+})
 const spriteSet = z.record(z.string().max(100), media)
 const typeRef = ref.extend({ name: z.enum([...BATTLE_TYPES, 'stellar', 'unknown', 'shadow']) })
 const types = z
@@ -54,7 +58,7 @@ const pokemon = z.object({
     other: z
       .object({
         'official-artwork': spritePair.optional(),
-        home: spritePair.optional(),
+        home: homeSpriteSet.optional(),
         dream_world: spriteSet.optional(),
         showdown: spriteSet.optional(),
       })
