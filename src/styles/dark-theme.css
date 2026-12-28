@@ -509,6 +509,16 @@
   background: #202731e8;
   color: #d2aa8d;
 }
+:root[data-theme='dark'] .pokemon-card-impact.impact-cosmetic {
+  background: color-mix(in srgb, #e07ab8 18%, #181e25);
+  color: #f0b2d8;
+  border-color: color-mix(in srgb, #e07ab8 36%, #181e25);
+}
+:root[data-theme='dark'] .pokemon-card-impact.impact-stats-types-abilities {
+  background: color-mix(in srgb, #5cb4e6 18%, #181e25);
+  color: #a9daf7;
+  border-color: color-mix(in srgb, #5cb4e6 36%, #181e25);
+}
 :root[data-theme='dark'] .type-chart-scroll {
   background: var(--surface);
   border-color: var(--line);

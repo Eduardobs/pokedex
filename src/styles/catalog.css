@@ -714,7 +714,28 @@
 .pokemon-card-variation {
   color: var(--muted);
   font-size: 11px;
-  margin: -6px 0 10px;
+  margin: -6px 0 8px;
+}
+.pokemon-card-impact {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  margin: 0 0 9px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.pokemon-card-impact.impact-cosmetic {
+  background: color-mix(in srgb, #b84b8e 11%, var(--surface));
+  color: #8a2c67;
+  border: 1px solid color-mix(in srgb, #b84b8e 24%, var(--surface));
+}
+.pokemon-card-impact.impact-stats-types-abilities {
+  background: color-mix(in srgb, #256f99 11%, var(--surface));
+  color: #1d577a;
+  border: 1px solid color-mix(in srgb, #256f99 24%, var(--surface));
 }
 .pokemon-card-battle {
   display: inline-flex;
@@ -728,18 +749,34 @@
   font-size: 10px;
   font-weight: 700;
 }
-.pokemon-card-regional {
+.pokemon-card-form-regional {
   --card-accent: #2585ad;
 }
-.pokemon-card-mega {
+.pokemon-card-form-mega {
   --card-accent: #8654bb;
 }
-.pokemon-card-gmax {
+.pokemon-card-form-gmax {
   --card-accent: #c43f69;
 }
-.pokemon-card-regional .card-orb,
-.pokemon-card-mega .card-orb,
-.pokemon-card-gmax .card-orb {
+.pokemon-card-form-battle {
+  --card-accent: #c7622b;
+}
+.pokemon-card-form-seasonal {
+  --card-accent: #2e8b57;
+}
+.pokemon-card-form-cosmetic {
+  --card-accent: #b84b8e;
+}
+.pokemon-card-form-ancient {
+  --card-accent: #a67c1e;
+}
+.pokemon-card-form-regional .card-orb,
+.pokemon-card-form-mega .card-orb,
+.pokemon-card-form-gmax .card-orb,
+.pokemon-card-form-battle .card-orb,
+.pokemon-card-form-seasonal .card-orb,
+.pokemon-card-form-cosmetic .card-orb,
+.pokemon-card-form-ancient .card-orb {
   background: color-mix(in srgb, var(--card-accent) 9%, var(--surface));
   border: 1px solid color-mix(in srgb, var(--card-accent) 18%, var(--surface));
 }
@@ -748,9 +785,13 @@
   height: 130px;
   image-rendering: pixelated;
 }
-.pokemon-card-regional:hover,
-.pokemon-card-mega:hover,
-.pokemon-card-gmax:hover {
+.pokemon-card-form-regional:hover,
+.pokemon-card-form-mega:hover,
+.pokemon-card-form-gmax:hover,
+.pokemon-card-form-battle:hover,
+.pokemon-card-form-seasonal:hover,
+.pokemon-card-form-cosmetic:hover,
+.pokemon-card-form-ancient:hover {
   border-color: color-mix(in srgb, var(--card-accent) 45%, var(--surface));
 }
 .type-row {

@@ -74,6 +74,18 @@
 .forms-category-tabs .tab-gmax {
   --tab-color: #c43f69;
 }
+.forms-category-tabs .tab-battle {
+  --tab-color: #c7622b;
+}
+.forms-category-tabs .tab-seasonal {
+  --tab-color: #2e8b57;
+}
+.forms-category-tabs .tab-cosmetic {
+  --tab-color: #b84b8e;
+}
+.forms-category-tabs .tab-ancient {
+  --tab-color: #a67c1e;
+}
 .forms-directory-toolbar .search-field {
   background: #f8f9fa;
 }

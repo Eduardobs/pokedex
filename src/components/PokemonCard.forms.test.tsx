@@ -259,4 +259,68 @@ describe('PokemonCard with form resources', () => {
       expect(image).toHaveClass('sprite-art')
     },
   )
+
+  it('shows cosmetic variation label, impact badge, form-specific artwork, and species link for shared forms', () => {
+    render(
+      <MemoryRouter>
+        <LanguageProvider>
+          <PokemonCard
+            resource={{
+              name: 'vivillon-savanna',
+              url: `${API_BASE_URL}/pokemon-form/10099/`,
+            }}
+            category="cosmetic"
+            details={{
+              id: 666,
+              name: 'vivillon',
+              types: [
+                { slot: 1, type: { name: 'bug', url: '' } },
+                { slot: 2, type: { name: 'flying', url: '' } },
+              ],
+              isBattleOnly: false,
+            }}
+          />
+        </LanguageProvider>
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByText('Vivillon')).toBeInTheDocument()
+    expect(screen.getByText('Padrão Savana')).toBeInTheDocument()
+    expect(screen.getByText('Apenas cosmética')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Vivillon — Padrão Savana — Normal' })).toHaveAttribute(
+      'src',
+      'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/666-savanna.png',
+    )
+    expect(screen.getByRole('link', { name: 'Vivillon — Padrão Savana — Normal' })).toHaveAttribute(
+      'href',
+      '/pokemon/vivillon',
+    )
+  })
+
+  it('shows gameplay impact badge and override type for battle forms', () => {
+    render(
+      <MemoryRouter>
+        <LanguageProvider>
+          <PokemonCard
+            resource={{
+              name: 'arceus-fire',
+              url: `${API_BASE_URL}/pokemon-form/10049/`,
+            }}
+            category="battle"
+            details={{
+              id: 493,
+              name: 'arceus',
+              types: [{ slot: 1, type: { name: 'normal', url: '' } }],
+              isBattleOnly: false,
+            }}
+          />
+        </LanguageProvider>
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByText('Forma Fogo')).toBeInTheDocument()
+    expect(screen.getByText('Altera stats/tipos/habilidades')).toBeInTheDocument()
+    expect(screen.getByText('Fogo')).toBeInTheDocument()
+    expect(screen.queryByText('Normal')).not.toBeInTheDocument()
+  })
 })

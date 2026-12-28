@@ -42,6 +42,7 @@ export function sortPokemonList(
   direction: PokemonSortDirection,
   details: Record<string, PokemonSortDetails>,
   locale: string,
+  resolveLookupNames?: (entry: PokemonListItem) => readonly string[],
 ): PokemonListItem[] {
   const directionMultiplier = direction === 'asc' ? 1 : -1
 
@@ -53,7 +54,13 @@ export function sortPokemonList(
     )
   }
 
-  const values = new Map(pokemon.map((entry) => [entry.name, getPokemonSortValue(details[entry.name], sort)]))
+  const values = new Map(
+    pokemon.map((entry) => {
+      const names = resolveLookupNames ? resolveLookupNames(entry) : [entry.name]
+      const detail = names.map((name) => details[name]).find(Boolean)
+      return [entry.name, getPokemonSortValue(detail, sort)]
+    }),
+  )
   return [...pokemon].sort((left, right) => {
     const leftValue = values.get(left.name)
     const rightValue = values.get(right.name)

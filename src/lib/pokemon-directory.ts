@@ -60,7 +60,7 @@ export function isPokemonRegion(value: string): value is PokemonRegion {
   return POKEMON_REGIONS.some((region) => region.name === value)
 }
 
-type CatalogMetadataFilters = {
+type CatalogMetadataFilters<T extends { name: string } = { name: string }> = {
   region: PokemonRegion | 'all'
   regionDetails: Record<string, PokemonRegion> | null
   legendary: boolean
@@ -68,18 +68,32 @@ type CatalogMetadataFilters = {
   baby: boolean
   rarityDetails: Record<string, PokemonRarityDetails> | null
   group?: PokemonSpecialGroup | 'all'
+  resolveLookupNames?: (entry: T) => readonly string[]
 }
 
 export function filterPokemonCatalogMetadata<T extends { name: string }>(
   pokemon: T[],
-  { region, regionDetails, legendary, mythical, baby, rarityDetails, group = 'all' }: CatalogMetadataFilters,
+  {
+    region,
+    regionDetails,
+    legendary,
+    mythical,
+    baby,
+    rarityDetails,
+    group = 'all',
+    resolveLookupNames,
+  }: CatalogMetadataFilters<T>,
 ) {
-  return pokemon.filter(({ name }) => {
-    if (group !== 'all' && !matchesPokemonSpecialGroup(name, group)) return false
-    if (region !== 'all' && regionDetails?.[name] !== region) return false
+  return pokemon.filter((entry) => {
+    const names = resolveLookupNames ? resolveLookupNames(entry) : [entry.name]
+    if (group !== 'all' && !names.some((name) => matchesPokemonSpecialGroup(name, group))) return false
+    if (region !== 'all') {
+      const matchedRegion = names.map((name) => regionDetails?.[name]).find(Boolean)
+      if (matchedRegion !== region) return false
+    }
     if (!legendary && !mythical && !baby) return true
 
-    const rarity = rarityDetails?.[name]
+    const rarity = names.map((name) => rarityDetails?.[name]).find(Boolean)
     return Boolean((legendary && rarity?.isLegendary) || (mythical && rarity?.isMythical) || (baby && rarity?.isBaby))
   })
 }

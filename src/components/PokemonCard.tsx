@@ -1,11 +1,11 @@
-import { Globe2, Heart, Maximize2, Shield } from 'lucide-react'
+import { Crown, Globe2, Heart, Leaf, Maximize2, Palette, Shield, Swords } from 'lucide-react'
 import { memo, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useFavoritesData } from '../contexts/FavoritesContext'
 import { useLanguage } from '../contexts/LanguageContext'
 import { pokemonArtwork, prettyName } from '../lib/api'
 import type { PokemonCardDetails } from '../lib/pokemon-card-catalog'
-import { formLabels, type FormCategory } from '../lib/pokemon-forms'
+import { classifyPokemonForm, formLabels, type FormCategory, type FormGameplayImpact } from '../lib/pokemon-forms'
 import type { NamedResource, Pokemon } from '../types'
 import { FallbackImage } from './FallbackImage'
 import { MegaEvolutionIcon } from './MegaEvolutionIcon'
@@ -61,6 +61,8 @@ type PokemonCardViewProps = {
   categoryLabel?: ReactNode
   groupBadge?: PokemonCardGroupBadge
   variation?: string
+  impact?: FormGameplayImpact
+  impactLabel?: string
   linkState?: { fromCatalog: 'forms' }
   typeFallback?: ReactNode
   footer?: ReactNode
@@ -70,6 +72,10 @@ const categoryConfig = {
   regional: { labelKey: 'form.regional', icon: Globe2 },
   mega: { labelKey: 'form.mega', icon: MegaEvolutionIcon },
   gmax: { labelKey: 'forms.gmax', icon: Maximize2 },
+  battle: { labelKey: 'form.battleCategory', icon: Swords },
+  seasonal: { labelKey: 'form.seasonal', icon: Leaf },
+  cosmetic: { labelKey: 'form.cosmetic', icon: Palette },
+  ancient: { labelKey: 'form.ancient', icon: Crown },
 } as const
 
 function PokemonCardView({
@@ -84,6 +90,8 @@ function PokemonCardView({
   categoryLabel,
   groupBadge,
   variation,
+  impact,
+  impactLabel,
   linkState,
   typeFallback,
   footer,
@@ -97,7 +105,10 @@ function PokemonCardView({
   } as CSSProperties
 
   return (
-    <article data-type={types[0]?.type.name} className={`pokemon-card${category ? ` pokemon-card-${category}` : ''}`}>
+    <article
+      data-type={types[0]?.type.name}
+      className={`pokemon-card${category ? ` pokemon-card-form-${category}` : ''}`}
+    >
       <header className="card-top">
         <span className="pokemon-number">#{String(id).padStart(4, '0')}</span>
         {action}
@@ -124,6 +135,7 @@ function PokemonCardView({
           <h3>{displayName}</h3>
           {variation && <p className="pokemon-card-variation">{variation}</p>}
         </Link>
+        {impact && impactLabel && <span className={`pokemon-card-impact impact-${impact}`}>{impactLabel}</span>}
         <div className="type-row specimen-types">
           {types.length ? types.map(({ type }) => <TypeBadge key={type.name} type={type.name} />) : typeFallback}
         </div>
@@ -213,16 +225,46 @@ function PokemonSummaryCard({
 
 function DirectoryFormArtwork({
   pokemonId,
+  formSuffix,
   shiny,
   normalAlt,
   shinyAlt,
 }: {
   pokemonId: number
+  formSuffix?: string
   shiny: boolean
   normalAlt: string
   shinyAlt: string
 }) {
+  const safeSuffix = formSuffix && /^[a-z0-9-]+$/.test(formSuffix) ? formSuffix : undefined
+  const formSources = safeSuffix
+    ? [
+        ...(shiny
+          ? [
+              {
+                src: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${pokemonId}-${safeSuffix}.png`,
+                alt: shinyAlt,
+              },
+              {
+                src: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/${pokemonId}-${safeSuffix}.png`,
+                className: 'sprite-art',
+                alt: shinyAlt,
+              },
+            ]
+          : []),
+        {
+          src: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${pokemonId}-${safeSuffix}.png`,
+          alt: normalAlt,
+        },
+        {
+          src: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemonId}-${safeSuffix}.png`,
+          className: 'sprite-art',
+          alt: normalAlt,
+        },
+      ]
+    : []
   const sources = [
+    ...formSources,
     ...(shiny
       ? [
           { src: pokemonArtwork(pokemonId, true), alt: shinyAlt },
@@ -253,7 +295,7 @@ function PokemonFormCard({
   shiny = false,
   sortMetric,
 }: PokemonFormProps) {
-  const { t } = useLanguage()
+  const { language, t } = useLanguage()
 
   if (loadError)
     return (
@@ -275,17 +317,25 @@ function PokemonFormCard({
     )
 
   const pokemonId = details.id
-  const labels = formLabels(details.name, category, t)
+  const classified = classifyPokemonForm(resource.name)
+  const labels = formLabels(resource.name, category, t, language)
   const config = categoryConfig[category]
   const Icon = config.icon
   const baseAlt = `${labels.pokemon} — ${labels.variation}`
+  const formSuffix = resource.name.startsWith(`${details.name}-`)
+    ? resource.name.slice(details.name.length + 1)
+    : undefined
+  const impact = classified?.impact ?? 'stats-types-abilities'
+  const types = classified?.overrideTypes
+    ? classified.overrideTypes.map((type, index) => ({ slot: index + 1, type: { name: type, url: '' } }))
+    : details.types
 
   return (
     <PokemonCardView
       id={pokemonId}
       name={details.name}
       displayName={labels.pokemon}
-      types={details.types}
+      types={types}
       sortMetric={sortMetric}
       category={category}
       categoryLabel={
@@ -295,11 +345,14 @@ function PokemonFormCard({
         </>
       }
       variation={labels.variation}
+      impact={impact}
+      impactLabel={t(impact === 'cosmetic' ? 'form.impactCosmetic' : 'form.impactGameplay')}
       linkState={{ fromCatalog: 'forms' }}
       artwork={
         <DirectoryFormArtwork
-          key={`${details.name}:${shiny}`}
+          key={`${resource.name}:${shiny}`}
           pokemonId={pokemonId}
+          formSuffix={formSuffix}
           shiny={shiny}
           normalAlt={`${baseAlt} — ${t('detail.normal')}`}
           shinyAlt={`${baseAlt} — ${t('detail.shiny')}`}

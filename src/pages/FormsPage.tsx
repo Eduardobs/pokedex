@@ -1,5 +1,5 @@
 import { parseApiList } from '../lib/rest-validation'
-import { ArrowRight, Globe2, Layers3, Maximize2, Search, Sparkles } from 'lucide-react'
+import { ArrowRight, Crown, Globe2, Layers3, Leaf, Maximize2, Palette, Search, Sparkles, Swords } from 'lucide-react'
 import { useCallback, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { ErrorState } from '../components/ErrorState'
@@ -22,7 +22,14 @@ import {
   pokemonSearchSuggestions,
   pokemonSortMetricLabel,
 } from '../lib/pokemon-directory'
-import { formCategory, formLabels, type FormCategory } from '../lib/pokemon-forms'
+import {
+  classifyPokemonForm,
+  FORM_CATEGORIES,
+  formLabels,
+  isFormCategory,
+  type ClassifiedPokemonForm,
+  type FormCategory,
+} from '../lib/pokemon-forms'
 import { getPokemonSortValue, sortPokemonList } from '../lib/pokemon-sort'
 import type { ApiList, NamedResource, PokemonListItem } from '../types'
 
@@ -51,9 +58,8 @@ export function FormsPage() {
     updateSearchParam,
     clearSearchParams,
   } = usePokemonCatalogControls(PAGE_SIZE)
-  const requestedCategory = searchParams.get('category') as SelectedCategory | null
-  const category: SelectedCategory =
-    requestedCategory && ['regional', 'mega', 'gmax'].includes(requestedCategory) ? requestedCategory : 'all'
+  const requestedCategory = searchParams.get('category')
+  const category: SelectedCategory = isFormCategory(requestedCategory) ? requestedCategory : 'all'
   const { rarity, regions, sorting } = usePokemonCatalogDetails({
     hasRarityFilter,
     region,
@@ -95,43 +101,74 @@ export function FormsPage() {
       icon: MegaEvolutionIcon,
     },
     { value: 'gmax', label: t('forms.gmax'), description: t('forms.gmaxDesc'), icon: Maximize2 },
+    { value: 'battle', label: t('forms.battle'), description: t('forms.battleDesc'), icon: Swords },
+    { value: 'seasonal', label: t('forms.seasonal'), description: t('forms.seasonalDesc'), icon: Leaf },
+    { value: 'cosmetic', label: t('forms.cosmetic'), description: t('forms.cosmeticDesc'), icon: Palette },
+    { value: 'ancient', label: t('forms.ancient'), description: t('forms.ancientDesc'), icon: Crown },
   ]
 
   const nationalDex = useMemo(
     () => new Map(speciesData?.results.map((species) => [species.name, idFromUrl(species.url)]) ?? []),
     [speciesData],
   )
-  const { grouped, specialForms, categoryByName } = useMemo(() => {
-    type IndexedForm = { resource: NamedResource; category: FormCategory; id: number }
-    const groups: Record<FormCategory, IndexedForm[]> = { regional: [], mega: [], gmax: [] }
-    const categoriesMap = new Map<string, FormCategory>()
+  const { grouped, specialForms, classifiedByName } = useMemo(() => {
+    type IndexedForm = { resource: NamedResource; classified: ClassifiedPokemonForm; id: number }
+    const groups: Record<FormCategory, IndexedForm[]> = {
+      regional: [],
+      mega: [],
+      gmax: [],
+      battle: [],
+      seasonal: [],
+      cosmetic: [],
+      ancient: [],
+    }
+    const classifiedMap = new Map<string, ClassifiedPokemonForm>()
     data?.results.forEach((resource) => {
-      const resourceCategory = formCategory(resource.name)
-      if (!resourceCategory) return
-      const id = nationalDex.get(formLabels(resource.name, resourceCategory).baseName) ?? Number.MAX_SAFE_INTEGER
-      groups[resourceCategory].push({ resource, category: resourceCategory, id })
-      categoriesMap.set(resource.name, resourceCategory)
+      if (classifiedMap.has(resource.name)) return
+      const classified = classifyPokemonForm(resource.name)
+      if (!classified) return
+      const id = nationalDex.get(classified.baseName) ?? Number.MAX_SAFE_INTEGER
+      groups[classified.category].push({ resource, classified, id })
+      classifiedMap.set(resource.name, classified)
     })
     const byNationalDex = (left: IndexedForm, right: IndexedForm) =>
       left.id - right.id || left.resource.name.localeCompare(right.resource.name)
-    Object.values(groups).forEach((entries) => entries.sort(byNationalDex))
-    const all = [...groups.regional, ...groups.mega, ...groups.gmax].sort(byNationalDex)
+    FORM_CATEGORIES.forEach((key) => groups[key].sort(byNationalDex))
+    const all = FORM_CATEGORIES.flatMap((key) => groups[key]).sort(byNationalDex)
+    const groupedByCategory = Object.fromEntries(
+      FORM_CATEGORIES.map((key) => [key, groups[key].map((entry) => ({ ...entry.resource, id: entry.id }))]),
+    ) as Record<FormCategory, PokemonListItem[]>
     return {
-      grouped: {
-        regional: groups.regional.map((entry) => ({ ...entry.resource, id: entry.id })),
-        mega: groups.mega.map((entry) => ({ ...entry.resource, id: entry.id })),
-        gmax: groups.gmax.map((entry) => ({ ...entry.resource, id: entry.id })),
-      },
+      grouped: groupedByCategory,
       specialForms: all.map((entry) => ({ ...entry.resource, id: entry.id })),
-      categoryByName: categoriesMap,
+      classifiedByName: classifiedMap,
     }
   }, [data, nationalDex])
+
+  const resolveLookupNames = useCallback(
+    (entry: { name: string }) => {
+      const classified = classifiedByName.get(entry.name)
+      if (!classified) return [entry.name]
+      return [...new Set([entry.name, classified.lookupName, classified.baseName])]
+    },
+    [classifiedByName],
+  )
 
   const selectedForms = category === 'all' ? specialForms : grouped[category]
   const typeNames = useMemo(() => new Set(typeData?.map((entry) => entry.name) ?? []), [typeData])
   const typedForms = useMemo<PokemonListItem[]>(
-    () => (types.length > 0 ? selectedForms.filter((resource) => typeNames.has(resource.name)) : selectedForms),
-    [selectedForms, types.length, typeNames],
+    () =>
+      types.length > 0
+        ? selectedForms.filter((resource) => {
+            const classified = classifiedByName.get(resource.name)
+            if (classified?.overrideTypes) {
+              return types.every((selectedType) => classified.overrideTypes!.includes(selectedType))
+            }
+            const lookupName = classified?.lookupName ?? resource.name
+            return typeNames.has(resource.name) || typeNames.has(lookupName)
+          })
+        : selectedForms,
+    [classifiedByName, selectedForms, types, typeNames],
   )
   const filterableForms = useMemo(
     () =>
@@ -142,19 +179,20 @@ export function FormsPage() {
         mythical,
         baby,
         rarityDetails,
+        resolveLookupNames,
       }),
-    [legendary, mythical, baby, rarityDetails, region, regionDetails, typedForms],
+    [legendary, mythical, baby, rarityDetails, region, regionDetails, resolveLookupNames, typedForms],
   )
   const normalizedQuery = normalizeSearchText(deferredQuery)
   const formSearchValues = useMemo(() => {
     const map = new Map<string, readonly string[]>()
     for (const resource of filterableForms) {
-      const resourceCategory = categoryByName.get(resource.name)
-      const labels = resourceCategory ? formLabels(resource.name, resourceCategory, t) : null
+      const classified = classifiedByName.get(resource.name)
+      const labels = classified ? formLabels(resource.name, classified.category, t, language) : null
       map.set(resource.name, [resource.name, labels?.pokemon ?? '', labels?.variation ?? ''])
     }
     return map
-  }, [categoryByName, filterableForms, t])
+  }, [classifiedByName, filterableForms, language, t])
   const filtered = useMemo(
     () =>
       !normalizedQuery
@@ -178,8 +216,8 @@ export function FormsPage() {
     [deferredQuery, filterableForms, formSearchValues],
   )
   const sorted = useMemo(
-    () => sortPokemonList(filtered, sort, direction, pokemonDetails, language),
-    [direction, filtered, language, pokemonDetails, sort],
+    () => sortPokemonList(filtered, sort, direction, pokemonDetails, language, resolveLookupNames),
+    [direction, filtered, language, pokemonDetails, resolveLookupNames, sort],
   )
   const visible = useMemo(() => sorted.slice(0, visibleCount), [sorted, visibleCount])
   const visibleNames = useMemo(() => visible.map((resource) => resource.name), [visible])
@@ -274,8 +312,8 @@ export function FormsPage() {
         query={query}
         searchLabel={t('forms.search')}
         suggestions={suggestions.map((resource) => {
-          const resourceCategory = formCategory(resource.name)!
-          const labels = formLabels(resource.name, resourceCategory, t)
+          const classified = classifiedByName.get(resource.name)!
+          const labels = formLabels(resource.name, classified.category, t, language)
           return {
             id: resource.id,
             name: resource.name,
@@ -350,13 +388,16 @@ export function FormsPage() {
       ) : visible.length ? (
         <div className="forms-directory-grid">
           {visible.map((resource) => {
-            const resourceCategory = categoryByName.get(resource.name)
-            const value = getPokemonSortValue(pokemonDetails[resource.name], sort)
+            const classified = classifiedByName.get(resource.name)
+            const sortDetail = resolveLookupNames(resource)
+              .map((name) => pokemonDetails[name])
+              .find(Boolean)
+            const value = getPokemonSortValue(sortDetail, sort)
             const sortMetric = value === undefined ? undefined : { label: selectedSortMetric, value }
-            return resourceCategory ? (
+            return classified ? (
               <PokemonCard
                 resource={resource}
-                category={resourceCategory}
+                category={classified.category}
                 details={cardDetails.data[resource.name]}
                 loadError={Boolean(cardDetails.error && !cardDetails.data[resource.name])}
                 onRetry={cardDetails.retry}
