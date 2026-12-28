@@ -11,6 +11,12 @@ import {
 import type { PokemonSortDirection, PokemonSortKey } from '../lib/pokemon-sort'
 import { useSearchParamUpdater } from './useSearchParamUpdater'
 
+export type PokedexViewMode = 'grid' | 'evolution-line'
+
+export function parsePokedexViewMode(value: string | null): PokedexViewMode {
+  return value === 'evolution-line' ? 'evolution-line' : 'grid'
+}
+
 export function usePokemonCatalogControls(pageSize: number) {
   const [visibleCount, setVisibleCount] = useState(pageSize)
   const [shiny, setShiny] = useState(false)
@@ -34,6 +40,8 @@ export function usePokemonCatalogControls(pageSize: number) {
   const group = parsePokemonSpecialGroup(searchParams.get('group'))
   const selectGroup = (nextGroup: PokemonSpecialGroup | 'all') =>
     updateSearchParam('group', nextGroup, 'all', { replace: false })
+  const view = parsePokedexViewMode(searchParams.get('view'))
+  const selectView = (nextView: PokedexViewMode) => updateSearchParam('view', nextView, 'grid', { replace: false })
 
   return {
     searchParams,
@@ -50,6 +58,8 @@ export function usePokemonCatalogControls(pageSize: number) {
     hasRarityFilter,
     group,
     selectGroup,
+    view,
+    selectView,
     visibleCount,
     setVisibleCount,
     shiny,

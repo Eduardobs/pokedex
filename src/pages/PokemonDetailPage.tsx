@@ -1,7 +1,7 @@
 import { parsePokemon, parseSpecies, parseEvolutionChain, parsePokemonType, parseApiList } from '../lib/rest-validation'
 import { ArrowLeft, ChevronRight, Gamepad2, Heart, Ruler, ShieldAlert, Sparkles, Weight } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { FEATURE_FLAGS } from '../config/feature-flags'
 import { ErrorState } from '../components/ErrorState'
 import { InlineRetryError } from '../components/FeedbackState'
@@ -38,10 +38,20 @@ const PokemonDataTab = lazy(() =>
   import('../components/pokemon-detail/PokemonDataTab').then((module) => ({ default: module.PokemonDataTab })),
 )
 
+const DETAIL_TABS = ['about', 'evolution', 'moves', 'encounters', 'data', '3d'] as const
+type DetailTab = (typeof DETAIL_TABS)[number]
+
+function parseDetailTab(value: string | null): DetailTab {
+  if (value === '3d' && !FEATURE_FLAGS.pokemon3D) return 'about'
+  return DETAIL_TABS.includes(value as DetailTab) ? (value as DetailTab) : 'about'
+}
+
 export function PokemonDetailPage() {
   const { apiLanguage, language, t } = useLanguage()
   const { name = '' } = useParams()
-  const [tab, setTab] = useState<'about' | 'evolution' | 'moves' | 'encounters' | 'data' | '3d'>('about')
+  const [searchParams] = useSearchParams()
+  const requestedTab = parseDetailTab(searchParams.get('tab'))
+  const [tab, setTab] = useState<DetailTab>(requestedTab)
   const [shiny, setShiny] = useState(false)
   const [movesPokemon, setMovesPokemon] = useState('')
 
@@ -67,7 +77,10 @@ export function PokemonDetailPage() {
     loading: evolutionLoading,
     error: evolutionError,
     retry: retryEvolution,
-  } = useApi<EvolutionChain>(secondaryDataReady ? (species?.evolution_chain?.url ?? null) : null, parseEvolutionChain)
+  } = useApi<EvolutionChain>(
+    secondaryDataReady || tab === 'evolution' ? (species?.evolution_chain?.url ?? null) : null,
+    parseEvolutionChain,
+  )
   const {
     data: encounters,
     loading: encountersLoading,
@@ -100,9 +113,9 @@ export function PokemonDetailPage() {
 
   useEffect(() => {
     setSecondaryDataReady(false)
-    setTab('about')
+    setTab(requestedTab)
     setShiny(false)
-  }, [name])
+  }, [name, requestedTab])
 
   useEffect(() => {
     setSecondaryDataReady(false)

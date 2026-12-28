@@ -1,0 +1,448 @@
+.pokedex-view-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.pokedex-view-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.pokedex-view-option:hover {
+  color: var(--ink);
+}
+
+.pokedex-view-option.active {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+  box-shadow: 0 2px 8px #1f293712;
+}
+
+.evolution-lines-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.evolution-lines-toolbar-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.evolution-lines-toolbar-copy strong {
+  color: var(--ink);
+}
+
+.evolution-lines-matches-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.evolution-lines-matches-toggle:hover {
+  border-color: color-mix(in srgb, var(--red) 45%, var(--line));
+}
+
+.evolution-lines-matches-toggle.active {
+  background: color-mix(in srgb, var(--red) 12%, var(--surface));
+  border-color: color-mix(in srgb, var(--red) 55%, var(--line));
+  color: var(--red);
+}
+
+.evolution-lines-list {
+  display: grid;
+  gap: 18px;
+}
+
+.evolution-line-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 8px 24px #26344208;
+}
+
+.evolution-line-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.evolution-line-card-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.evolution-line-dex-number {
+  font-family: Outfit, sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+.evolution-line-card-heading {
+  min-width: 0;
+}
+
+.evolution-line-card-heading h3 {
+  margin: 0 0 4px;
+  font:
+    750 18px/1.2 Outfit,
+    sans-serif;
+  color: var(--ink);
+}
+
+.evolution-line-card-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.evolution-line-card-pills span {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.evolution-line-card-pills .pill-branching {
+  background: color-mix(in srgb, #2992ff 12%, var(--surface));
+  color: #1c6ec7;
+}
+
+.evolution-line-card-pills .pill-match {
+  background: color-mix(in srgb, var(--red) 12%, var(--surface));
+  color: var(--red);
+}
+
+.evolution-line-card-pills .pill-metric {
+  background: color-mix(in srgb, #42bf24 12%, var(--surface));
+  color: #247812;
+}
+
+.evolution-line-guide-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    border-color 0.16s ease,
+    color 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.evolution-line-guide-link:hover {
+  border-color: color-mix(in srgb, var(--red) 50%, var(--line));
+  color: var(--red);
+}
+
+.evolution-line-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 4px 2px 8px;
+  border-radius: 12px;
+}
+
+.evolution-line-scroll:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.evolution-line-roots {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: max-content;
+  min-width: 100%;
+}
+
+.evolution-line-root-row {
+  display: flex;
+  align-items: center;
+}
+
+.evolution-line-stage-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.evolution-line-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 158px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.evolution-line-node:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--red) 45%, var(--line));
+  box-shadow: 0 8px 18px #1f293714;
+}
+
+.evolution-line-node:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.evolution-line-node.is-match {
+  background: color-mix(in srgb, var(--red) 8%, var(--surface));
+  border-color: var(--red);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--red) 35%, transparent);
+}
+
+.evolution-line-node.is-dimmed {
+  opacity: 0.42;
+}
+
+.evolution-line-node.is-dimmed:hover,
+.evolution-line-node.is-dimmed:focus-visible {
+  opacity: 0.92;
+}
+
+.evolution-line-node img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.evolution-line-node-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.evolution-line-node-meta small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.evolution-line-node-meta strong {
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.25;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.evolution-line-node-variation {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.evolution-line-connector {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.evolution-line-branches {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 2px 0 2px 12px;
+  list-style: none;
+  border-left: 2px solid var(--line);
+}
+
+.evolution-line-branches.is-wide {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px;
+  max-width: 760px;
+}
+
+.evolution-line-branch-item {
+  display: flex;
+  align-items: center;
+}
+
+.evolution-line-skeleton {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.evolution-line-node-skeleton {
+  width: 170px;
+  height: 74px;
+  border-radius: 13px;
+}
+
+.evolution-line-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--red) 8%, var(--surface));
+  color: var(--ink);
+  font-size: 13px;
+}
+
+:root[data-theme='dark'] .evolution-line-card,
+:root[data-theme='dark'] .evolution-lines-toolbar {
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: 0 8px 25px #0002;
+}
+
+:root[data-theme='dark'] .pokedex-view-option.active {
+  background: #28313c;
+  border-color: #3f4b59;
+  box-shadow: 0 2px 10px #0004;
+}
+
+:root[data-theme='dark'] .evolution-line-card-pills .pill-branching {
+  color: #7cc0ff;
+}
+
+:root[data-theme='dark'] .evolution-line-card-pills .pill-metric {
+  color: #82e06b;
+}
+
+@media (max-width: 720px) {
+  .pokedex-view-switcher {
+    width: 100%;
+  }
+
+  .pokedex-view-option {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .evolution-line-card {
+    padding: 14px;
+  }
+
+  .evolution-line-guide-link {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .evolution-line-node {
+    min-width: 142px;
+    padding: 7px 10px;
+  }
+
+  .evolution-line-node img {
+    width: 48px;
+    height: 48px;
+  }
+
+  .evolution-line-branches.is-wide {
+    grid-template-columns: repeat(2, minmax(145px, 1fr));
+    max-width: 340px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pokedex-view-option,
+  .evolution-lines-matches-toggle,
+  .evolution-line-guide-link,
+  .evolution-line-node {
+    transition: none;
+  }
+
+  .evolution-line-node:hover {
+    transform: none;
+  }
+}

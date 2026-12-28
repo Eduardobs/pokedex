@@ -6,8 +6,10 @@ import {
   ChevronDown,
   Clock,
   Crown,
+  GitBranch,
   GitCompareArrows,
   Layers3,
+  LayoutGrid,
   LoaderCircle,
   MapPin,
   Orbit,
@@ -27,6 +29,7 @@ import {
 import { POKEMON_REGIONS, type PokemonRegion } from '../lib/pokemon-catalog'
 import { POKEMON_TYPES, pokemonSortOptions, type PokemonType } from '../lib/pokemon-directory'
 import type { PokemonSortDirection, PokemonSortKey } from '../lib/pokemon-sort'
+import type { PokedexViewMode } from '../hooks/usePokemonCatalogControls'
 import { sortByLocalizedLabel } from '../lib/alphabetical-sort'
 import { SearchField } from './SearchField'
 import { SelectMenu } from './SelectMenu'
@@ -67,6 +70,8 @@ type Props = {
   rarityPending: boolean
   group?: PokemonSpecialGroup | 'all'
   onGroupChange?: (value: PokemonSpecialGroup | 'all') => void
+  view?: PokedexViewMode
+  onViewChange?: (value: PokedexViewMode) => void
   hasActiveFilters: boolean
   onClearFilters: () => void
   shiny: boolean
@@ -110,6 +115,8 @@ export function PokemonCatalogFilters({
   rarityPending,
   group = 'all',
   onGroupChange,
+  view,
+  onViewChange,
   hasActiveFilters,
   onClearFilters,
   shiny,
@@ -268,6 +275,40 @@ export function PokemonCatalogFilters({
           <ChevronDown className={additionalFiltersOpen ? 'open' : ''} size={17} aria-hidden="true" />
         </button>
         <div className="filter-end-actions">
+          {view && onViewChange && (
+            <div className="pokedex-view-switcher" role="group" aria-label={t('pokedex.view.label')}>
+              {(
+                [
+                  ['grid', t('pokedex.view.grid'), LayoutGrid],
+                  ['evolution-line', t('pokedex.view.evolutionLine'), GitBranch],
+                ] as const
+              ).map(([mode, label, Icon], index, modes) => (
+                <button
+                  key={mode}
+                  type="button"
+                  className={`pokedex-view-option${view === mode ? ' active' : ''}`}
+                  aria-pressed={view === mode}
+                  onClick={() => onViewChange(mode)}
+                  onKeyDown={(event) => {
+                    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+                    event.preventDefault()
+                    const nextIndex =
+                      event.key === 'Home'
+                        ? 0
+                        : event.key === 'End'
+                          ? modes.length - 1
+                          : (index + (event.key === 'ArrowRight' ? 1 : -1) + modes.length) % modes.length
+                    onViewChange(modes[nextIndex][0])
+                    const buttons = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button')
+                    buttons?.[nextIndex]?.focus()
+                  }}
+                >
+                  <Icon size={16} aria-hidden="true" />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+          )}
           {hasActiveFilters && (
             <button className="clear-filters" type="button" onClick={onClearFilters}>
               {t('pokedex.clearFilters')}

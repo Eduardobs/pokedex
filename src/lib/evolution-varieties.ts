@@ -1,5 +1,6 @@
 import { ApiError } from './api-client'
 import type { EvolutionDetail, EvolutionNode } from '../types'
+import { EVOLUTION_TREE_LIMITS } from './evolution-tree'
 import { defaultPokemonNameForSpecies } from './pokemon-species'
 
 // Regional varieties that participate in permanent evolution, excluding battle forms.
@@ -113,7 +114,10 @@ function compatible(parent: string, child: string, species: string, detail?: Evo
 /** Expand species into routable varieties before laying out their actual evolution edges. */
 export function evolutionVarietyRoots(root: EvolutionNode): EvolutionNode[] {
   let expanded = 0
-  function expand(node: EvolutionNode, parent?: string, parentGender?: 1 | 2): EvolutionNode[] {
+  function expand(node: EvolutionNode, parent?: string, parentGender?: 1 | 2, depth = 0): EvolutionNode[] {
+    if (depth > EVOLUTION_TREE_LIMITS.maxDepth) {
+      throw new ApiError('Evolution tree is too large.', undefined, 'invalid-response')
+    }
     const name = node.species.name
     const genders: (1 | 2 | undefined)[] =
       genderVarieties.has(name) ||
@@ -134,7 +138,9 @@ export function evolutionVarietyRoots(root: EvolutionNode): EvolutionNode[] {
         )
         if (parent && !compatible(parent, route, name) && !details.length) return []
         if (parent && node.evolution_details.length && !details.length) return []
-        if (++expanded > 250) throw new ApiError('Evolution tree is too large.', undefined, 'invalid-response')
+        if (++expanded > EVOLUTION_TREE_LIMITS.maxNodes) {
+          throw new ApiError('Evolution tree is too large.', undefined, 'invalid-response')
+        }
         return [
           {
             ...node,
@@ -152,7 +158,7 @@ export function evolutionVarietyRoots(root: EvolutionNode): EvolutionNode[] {
                 detail.region ??
                 (parent && regionOf(route) && !regionOf(parent) ? { name: regionOf(route)!, url: '' } : null),
             })),
-            evolves_to: node.evolves_to.flatMap((child) => expand(child, route, gender)),
+            evolves_to: node.evolves_to.flatMap((child) => expand(child, route, gender, depth + 1)),
           },
         ]
       }),

@@ -1,6 +1,7 @@
 import { parseApiList } from '../lib/rest-validation'
-import { Bone, Clock, Crown, GitCompareArrows, Layers3, Orbit, Search, Sprout } from 'lucide-react'
+import { Bone, Clock, Crown, Filter, GitCompareArrows, Layers3, Orbit, Search, Sprout } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
+import { EvolutionLineCard } from '../components/EvolutionLineCard'
 import { EmptyState, InlineRetryError } from '../components/FeedbackState'
 import { CardSkeleton } from '../components/Loading'
 import { PageHeader } from '../components/PageHeader'
@@ -22,12 +23,14 @@ import {
 } from '../data/pokemon-special-groups'
 import type { Translate } from '../i18n/types'
 import { useApi } from '../hooks/useApi'
+import { useEvolutionChainsBatch, usePokemonEvolutionIndex } from '../hooks/useEvolutionLines'
 import { useInfiniteScroll } from '../hooks/useInfiniteScroll'
 import { usePokemonCatalogControls } from '../hooks/usePokemonCatalogControls'
 import { usePokemonCatalogDetails } from '../hooks/usePokemonCatalogDetails'
 import { usePokemonCardDetails } from '../hooks/usePokemonCardDetails'
 import { usePokemonTypeFilter } from '../hooks/usePokemonTypeFilter'
 import { formatNumber, pokemonListItems, prettyName } from '../lib/api'
+import { EVOLUTION_LINE_PAGE_SIZE, filterAndSortEvolutionFamilies } from '../lib/evolution-line-catalog'
 import {
   filterPokemonCatalogMetadata,
   pokemonSearchSuggestions,
@@ -116,6 +119,7 @@ function pokemonGroupBadge(
 export function PokedexPage() {
   const { language, t } = useLanguage()
   const [groupStartersByGen, setGroupStartersByGen] = useState(true)
+  const [showMatchesOnly, setShowMatchesOnly] = useState(false)
   const {
     query,
     deferredQuery,
@@ -130,6 +134,8 @@ export function PokedexPage() {
     hasRarityFilter,
     group,
     selectGroup,
+    view,
+    selectView,
     visibleCount,
     setVisibleCount,
     shiny,
@@ -137,6 +143,7 @@ export function PokedexPage() {
     updateSearchParam,
     clearSearchParams,
   } = usePokemonCatalogControls(LIMIT)
+  const isEvolutionLineView = view === 'evolution-line'
   const { rarity, regions, sorting } = usePokemonCatalogDetails({
     hasRarityFilter,
     region,
@@ -185,18 +192,76 @@ export function PokedexPage() {
     () => (group === 'starter' && groupStartersByGen ? groupStartersByGeneration(visiblePokemon) : []),
     [group, groupStartersByGen, visiblePokemon],
   )
-  const visibleNames = useMemo(() => visiblePokemon.map((pokemon) => pokemon.name), [visiblePokemon])
+  const visibleNames = useMemo(
+    () => (isEvolutionLineView ? [] : visiblePokemon.map((pokemon) => pokemon.name)),
+    [isEvolutionLineView, visiblePokemon],
+  )
   const cardDetails = usePokemonCardDetails(visibleNames, 'pokemon')
+  const evolutionIndex = usePokemonEvolutionIndex(isEvolutionLineView)
+  const catalogNames = useMemo(() => new Set(catalog.map((pokemon) => pokemon.name)), [catalog])
+  const matchedNames = useMemo(() => new Set(filteredPokemon.map((pokemon) => pokemon.name)), [filteredPokemon])
+  const selectedSortMetric = pokemonSortMetricLabel(sort, t)
+  const hasResultFilter = Boolean(query || types.length > 0 || region !== 'all' || hasRarityFilter || group !== 'all')
+  const hasActiveFilters = hasResultFilter || sort !== 'number' || direction !== 'asc'
+  const evolutionFamilies = useMemo(
+    () =>
+      isEvolutionLineView && evolutionIndex.data
+        ? filterAndSortEvolutionFamilies({
+            families: evolutionIndex.data.families,
+            catalogNames,
+            matchedNames,
+            hasFilter: hasResultFilter,
+            sort,
+            direction,
+            details: pokemonDetails,
+            locale: language,
+          })
+        : [],
+    [
+      catalogNames,
+      direction,
+      evolutionIndex.data,
+      hasResultFilter,
+      isEvolutionLineView,
+      language,
+      matchedNames,
+      pokemonDetails,
+      sort,
+    ],
+  )
+  const visibleFamilyCount = Math.max(
+    EVOLUTION_LINE_PAGE_SIZE,
+    Math.ceil(visibleCount / (LIMIT / EVOLUTION_LINE_PAGE_SIZE)),
+  )
+  const visibleFamilies = useMemo(
+    () => evolutionFamilies.slice(0, visibleFamilyCount),
+    [evolutionFamilies, visibleFamilyCount],
+  )
+  const visibleChainIds = useMemo(
+    () => visibleFamilies.map(({ family }) => family.chainId).filter((id): id is number => id !== null),
+    [visibleFamilies],
+  )
+  const evolutionChains = useEvolutionChainsBatch(visibleChainIds, isEvolutionLineView)
   const total = catalog.length
-  const hasMore = effectiveVisibleCount < sortedPokemon.length
+  const hasMore = isEvolutionLineView
+    ? visibleFamilyCount < evolutionFamilies.length
+    : effectiveVisibleCount < sortedPokemon.length
+  const isPaginationBusy =
+    loading ||
+    sortingDetails ||
+    (isEvolutionLineView ? evolutionIndex.loading || evolutionChains.loading : cardDetails.loading)
 
   const loadMore = useCallback(() => {
-    if (loading || sortingDetails || cardDetails.loading || !hasMore) return
+    if (isPaginationBusy || !hasMore) return
+    if (isEvolutionLineView) {
+      setVisibleCount((current) => current + LIMIT)
+      return
+    }
     setVisibleCount((current) => Math.min(current + LIMIT, sortedPokemon.length))
-  }, [cardDetails.loading, hasMore, loading, setVisibleCount, sortedPokemon.length, sortingDetails])
+  }, [hasMore, isEvolutionLineView, isPaginationBusy, setVisibleCount, sortedPokemon.length])
 
   const loadMoreRef = useInfiniteScroll<HTMLDivElement>({
-    enabled: hasMore && !loading && !sortingDetails && !cardDetails.loading,
+    enabled: hasMore && !isPaginationBusy,
     onLoadMore: loadMore,
     observationKey: visibleCount,
   })
@@ -208,12 +273,10 @@ export function PokedexPage() {
   const changeRarityFilter = (filter: 'legendary' | 'mythical' | 'baby', checked: boolean) =>
     updateSearchParam(filter, checked ? 'true' : '')
 
-  const selectedSortMetric = pokemonSortMetricLabel(sort, t)
-  const hasResultFilter = Boolean(query || types.length > 0 || region !== 'all' || hasRarityFilter || group !== 'all')
-  const hasActiveFilters = hasResultFilter || sort !== 'number' || direction !== 'asc'
   const isRarityPending = hasRarityFilter && !rarityDetails && rarity.loading
   const isRegionPending = region !== 'all' && !regionDetails && regions.loading
-  const isFilterPending = isRarityPending || isRegionPending
+  const isEvolutionIndexPending = isEvolutionLineView && !evolutionIndex.data && evolutionIndex.loading
+  const isFilterPending = isRarityPending || isRegionPending || isEvolutionIndexPending
   const groupCatalogTotal = group !== 'all' ? getSpecialGroupCount(group) : 0
   const hasAdditionalFiltersWithGroup = Boolean(query || types.length > 0 || region !== 'all' || hasRarityFilter)
 
@@ -243,8 +306,21 @@ export function PokedexPage() {
         description={t('pokedex.description')}
         aside={
           <div className="result-count" aria-live="polite">
-            <b>{isFilterPending ? '…' : formatNumber(hasResultFilter ? filteredPokemon.length : total, language)}</b>
-            <span>{hasResultFilter ? t('pokedex.results') : t('pokedex.registered')}</span>
+            <b>
+              {isFilterPending
+                ? '…'
+                : formatNumber(
+                    isEvolutionLineView ? evolutionFamilies.length : hasResultFilter ? filteredPokemon.length : total,
+                    language,
+                  )}
+            </b>
+            <span>
+              {isEvolutionLineView
+                ? t('pokedex.evolutionLine.familiesLabel')
+                : hasResultFilter
+                  ? t('pokedex.results')
+                  : t('pokedex.registered')}
+            </span>
           </div>
         }
       />
@@ -277,6 +353,8 @@ export function PokedexPage() {
         rarityPending={isRarityPending}
         group={group}
         onGroupChange={selectGroup}
+        view={view}
+        onViewChange={selectView}
         hasActiveFilters={hasActiveFilters}
         onClearFilters={clearSearchParams}
         shiny={shiny}
@@ -347,8 +425,65 @@ export function PokedexPage() {
         <InlineRetryError message={t('pokedex.region.error')} retryLabel={t('common.retry')} onRetry={regions.retry} />
       ) : rarityError && hasRarityFilter && !rarityDetails ? (
         <InlineRetryError message={t('pokedex.rarity.error')} retryLabel={t('common.retry')} onRetry={rarity.retry} />
+      ) : isEvolutionLineView && evolutionIndex.error && !evolutionIndex.data ? (
+        <InlineRetryError
+          message={t('pokedex.evolutionLine.indexError')}
+          retryLabel={t('common.retry')}
+          onRetry={evolutionIndex.retry}
+        />
       ) : error && !catalog.length ? (
         <InlineRetryError message={t('pokedex.loadError')} retryLabel={t('common.retry')} onRetry={retry} />
+      ) : isEvolutionLineView ? (
+        visibleFamilies.length ? (
+          <>
+            {hasResultFilter && (
+              <div className="evolution-lines-toolbar" role="region" aria-label={t('pokedex.evolutionLine.filterBar')}>
+                <div className="evolution-lines-toolbar-copy">
+                  <Filter size={15} aria-hidden="true" />
+                  <span>
+                    {t('pokedex.evolutionLine.filterSummary', {
+                      families: formatNumber(evolutionFamilies.length, language),
+                      pokemon: formatNumber(filteredPokemon.length, language),
+                    })}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className={`evolution-lines-matches-toggle${showMatchesOnly ? ' active' : ''}`}
+                  aria-pressed={showMatchesOnly}
+                  onClick={() => setShowMatchesOnly((current) => !current)}
+                >
+                  {t('pokedex.evolutionLine.showMatchesOnly')}
+                </button>
+              </div>
+            )}
+            <div className="evolution-lines-list">
+              {visibleFamilies.map(({ family, matchedNames: familyMatches, sortMetricValue }) => (
+                <EvolutionLineCard
+                  key={family.key}
+                  family={family}
+                  chain={family.chainId !== null ? (evolutionChains.data[family.chainId] ?? null) : null}
+                  chainLoading={evolutionChains.loading}
+                  chainError={Boolean(family.chainId !== null && evolutionChains.failedIds[family.chainId])}
+                  onRetryChain={evolutionChains.retry}
+                  matchedNames={familyMatches}
+                  hasFilter={hasResultFilter}
+                  showMatchesOnly={showMatchesOnly}
+                  shiny={shiny}
+                  sortMetric={
+                    sortMetricValue !== undefined ? { label: selectedSortMetric, value: sortMetricValue } : undefined
+                  }
+                />
+              ))}
+            </div>
+          </>
+        ) : (
+          <EmptyState icon={<Search />} title={t('pokedex.empty')} description={t('pokedex.tryAnother')}>
+            <button className="button secondary" onClick={clearSearchParams}>
+              {t('ui.resetResults')}
+            </button>
+          </EmptyState>
+        )
       ) : visiblePokemon.length ? (
         group === 'starter' && groupStartersByGen ? (
           <div className="starter-generations-list">
@@ -380,12 +515,18 @@ export function PokedexPage() {
       {hasMore && (
         <div ref={loadMoreRef} className="infinite-loader" role="status" aria-live="polite">
           <span className="pokeball-spinner" />
-          <button onClick={loadMore} disabled={loading || sortingDetails || cardDetails.loading}>
-            {loading ? t('pokedex.loadingMore') : sortingDetails ? t('pokedex.sort.loading') : t('pokedex.loadMore')}
+          <button onClick={loadMore} disabled={isPaginationBusy}>
+            {loading || (isEvolutionLineView && evolutionChains.loading)
+              ? t('pokedex.loadingMore')
+              : sortingDetails
+                ? t('pokedex.sort.loading')
+                : t('pokedex.loadMore')}
           </button>
         </div>
       )}
-      {!hasMore && visiblePokemon.length > 0 && <p className="end-of-list">{t('pokedex.end')}</p>}
+      {!hasMore && (isEvolutionLineView ? visibleFamilies.length > 0 : visiblePokemon.length > 0) && (
+        <p className="end-of-list">{t('pokedex.end')}</p>
+      )}
     </section>
   )
 }
