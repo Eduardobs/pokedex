@@ -61,6 +61,57 @@ describe('filterPokemonCatalogMetadata', () => {
       }),
     ).toEqual([])
   })
+
+  it('combines special groups with region and rarity filters', () => {
+    const entries = [
+      { name: 'bulbasaur' },
+      { name: 'sprigatito' },
+      { name: 'koraidon' },
+      { name: 'great-tusk' },
+      { name: 'iron-treads' },
+      { name: 'dragonite' },
+    ]
+    const base = {
+      region: 'all' as const,
+      regionDetails: {
+        bulbasaur: 'kanto' as const,
+        sprigatito: 'paldea' as const,
+        koraidon: 'paldea' as const,
+        'great-tusk': 'paldea' as const,
+        'iron-treads': 'paldea' as const,
+        dragonite: 'kanto' as const,
+      },
+      legendary: false,
+      mythical: false,
+      baby: false,
+      rarityDetails: {
+        koraidon: { isLegendary: true, isMythical: false, isBaby: false },
+      },
+    }
+
+    expect(filterPokemonCatalogMetadata(entries, { ...base, group: 'starter' })).toEqual([
+      { name: 'bulbasaur' },
+      { name: 'sprigatito' },
+    ])
+    expect(filterPokemonCatalogMetadata(entries, { ...base, group: 'starter', region: 'kanto' })).toEqual([
+      { name: 'bulbasaur' },
+    ])
+    expect(filterPokemonCatalogMetadata(entries, { ...base, group: 'paradox' })).toEqual([
+      { name: 'koraidon' },
+      { name: 'great-tusk' },
+      { name: 'iron-treads' },
+    ])
+    expect(filterPokemonCatalogMetadata(entries, { ...base, group: 'paradox-past' })).toEqual([
+      { name: 'koraidon' },
+      { name: 'great-tusk' },
+    ])
+    expect(filterPokemonCatalogMetadata(entries, { ...base, group: 'paradox-past', legendary: true })).toEqual([
+      { name: 'koraidon' },
+    ])
+    expect(filterPokemonCatalogMetadata(entries, { ...base, group: 'pseudo-legendary' })).toEqual([
+      { name: 'dragonite' },
+    ])
+  })
 })
 
 describe('pokemonSearchSuggestions', () => {

@@ -2,15 +2,28 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
+  Bone,
   ChevronDown,
+  Clock,
+  Crown,
+  GitCompareArrows,
   Layers3,
   LoaderCircle,
   MapPin,
+  Orbit,
   SlidersHorizontal,
+  Sprout,
   X,
 } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
+import {
+  getSpecialGroupCount,
+  isParadoxGroup,
+  PRIMARY_SPECIAL_GROUPS,
+  type PokemonSpecialGroup,
+  type PrimarySpecialGroup,
+} from '../data/pokemon-special-groups'
 import { POKEMON_REGIONS, type PokemonRegion } from '../lib/pokemon-catalog'
 import { POKEMON_TYPES, pokemonSortOptions, type PokemonType } from '../lib/pokemon-directory'
 import type { PokemonSortDirection, PokemonSortKey } from '../lib/pokemon-sort'
@@ -52,11 +65,22 @@ type Props = {
   baby: boolean
   onRarityChange: (filter: 'legendary' | 'mythical' | 'baby', checked: boolean) => void
   rarityPending: boolean
+  group?: PokemonSpecialGroup | 'all'
+  onGroupChange?: (value: PokemonSpecialGroup | 'all') => void
   hasActiveFilters: boolean
   onClearFilters: () => void
   shiny: boolean
   onShinyChange: (value: boolean) => void
   extraStatus?: ReactNode
+}
+
+const SPECIAL_GROUP_ICONS: Record<PrimarySpecialGroup, typeof Sprout> = {
+  starter: Sprout,
+  'pseudo-legendary': Crown,
+  'ultra-beast': Orbit,
+  paradox: Clock,
+  fossil: Bone,
+  convergent: GitCompareArrows,
 }
 
 export function PokemonCatalogFilters({
@@ -84,6 +108,8 @@ export function PokemonCatalogFilters({
   baby,
   onRarityChange,
   rarityPending,
+  group = 'all',
+  onGroupChange,
   hasActiveFilters,
   onClearFilters,
   shiny,
@@ -109,7 +135,8 @@ export function PokemonCatalogFilters({
   const suggestionListId = `${idPrefix}-suggestions`
   const additionalFiltersId = `additional-${idPrefix}-filters`
   const typeHelpId = `${idPrefix}-type-filter-help`
-  const additionalFilterCount = types.length + Number(legendary) + Number(mythical) + Number(baby)
+  const additionalFilterCount =
+    types.length + Number(legendary) + Number(mythical) + Number(baby) + Number(group !== 'all')
   const orderedSuggestions = sortByLocalizedLabel(suggestions, (suggestion) => suggestion.name, language)
 
   const selectSuggestion = (name: string) => {
@@ -254,11 +281,21 @@ export function PokemonCatalogFilters({
           />
         </div>
       </div>
-      {(query || region !== 'all' || types.length > 0 || legendary || mythical || baby) && (
+      {(query || region !== 'all' || types.length > 0 || legendary || mythical || baby || group !== 'all') && (
         <div className="catalog-active-filters" role="group" aria-label={t('ui.activeFilters')}>
           {query && (
             <button type="button" onClick={() => onQueryChange('')} aria-label={t('ui.removeFilter', { name: query })}>
               {query}
+              <X size={14} aria-hidden="true" />
+            </button>
+          )}
+          {group !== 'all' && onGroupChange && (
+            <button
+              type="button"
+              onClick={() => onGroupChange('all')}
+              aria-label={t('ui.removeFilter', { name: t(`pokedex.group.${group}`) })}
+            >
+              {t(`pokedex.group.${group}`)}
               <X size={14} aria-hidden="true" />
             </button>
           )}
@@ -364,6 +401,52 @@ export function PokemonCatalogFilters({
             {t('pokedex.rarity.baby')}
           </label>
         </div>
+        {onGroupChange && (
+          <div className="special-group-filter" role="group" aria-label={t('pokedex.group.label')}>
+            <span>{t('pokedex.group.label')}</span>
+            <div className="special-group-chips">
+              {PRIMARY_SPECIAL_GROUPS.map((item) => {
+                const Icon = SPECIAL_GROUP_ICONS[item]
+                const selected = item === 'paradox' ? isParadoxGroup(group) : group === item
+                const count = getSpecialGroupCount(item)
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    className={`special-group-chip${selected ? ' active' : ''}`}
+                    aria-pressed={selected}
+                    onClick={() => onGroupChange(selected ? 'all' : item)}
+                  >
+                    <Icon size={15} aria-hidden="true" />
+                    <span>{t(`pokedex.group.${item}`)}</span>
+                    <small>{count}</small>
+                  </button>
+                )
+              })}
+            </div>
+            {isParadoxGroup(group) && (
+              <div className="paradox-era-filter" role="group" aria-label={t('pokedex.group.paradoxEra.label')}>
+                {(
+                  [
+                    ['paradox', 'pokedex.group.paradoxEra.all'],
+                    ['paradox-past', 'pokedex.group.paradoxEra.past'],
+                    ['paradox-future', 'pokedex.group.paradoxEra.future'],
+                  ] as const
+                ).map(([value, labelKey]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={`paradox-era-chip era-${value}${group === value ? ' active' : ''}`}
+                    aria-pressed={group === value}
+                    onClick={() => onGroupChange(value)}
+                  >
+                    {t(labelKey)}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
       {sorting && (
         <p className="sort-status" role="status">

@@ -1,3 +1,4 @@
+import { matchesPokemonSpecialGroup, type PokemonSpecialGroup } from '../data/pokemon-special-groups'
 import type { Translate } from '../i18n/types'
 import { normalizeSearchText } from './api'
 import { POKEMON_REGIONS, type PokemonRarityDetails, type PokemonRegion } from './pokemon-catalog'
@@ -66,13 +67,15 @@ type CatalogMetadataFilters = {
   mythical: boolean
   baby: boolean
   rarityDetails: Record<string, PokemonRarityDetails> | null
+  group?: PokemonSpecialGroup | 'all'
 }
 
 export function filterPokemonCatalogMetadata<T extends { name: string }>(
   pokemon: T[],
-  { region, regionDetails, legendary, mythical, baby, rarityDetails }: CatalogMetadataFilters,
+  { region, regionDetails, legendary, mythical, baby, rarityDetails, group = 'all' }: CatalogMetadataFilters,
 ) {
   return pokemon.filter(({ name }) => {
+    if (group !== 'all' && !matchesPokemonSpecialGroup(name, group)) return false
     if (region !== 'all' && regionDetails?.[name] !== region) return false
     if (!legendary && !mythical && !baby) return true
 

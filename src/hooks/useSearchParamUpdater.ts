@@ -5,7 +5,7 @@ export function useSearchParamUpdater(onUpdate?: () => void) {
   const [searchParams, setSearchParams] = useSearchParams()
 
   const updateSearchParam = useCallback(
-    (name: string, value: string, defaultValue = '') => {
+    (name: string, value: string, defaultValue = '', options?: { replace?: boolean }) => {
       setSearchParams(
         (current) => {
           const next = new URLSearchParams(current)
@@ -13,7 +13,7 @@ export function useSearchParamUpdater(onUpdate?: () => void) {
           else next.set(name, value)
           return next
         },
-        { replace: true },
+        { replace: options?.replace ?? true },
       )
       onUpdate?.()
     },

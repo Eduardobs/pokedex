@@ -1,12 +1,26 @@
 import { parseApiList } from '../lib/rest-validation'
-import { Search } from 'lucide-react'
-import { useCallback, useMemo } from 'react'
+import { Bone, Clock, Crown, GitCompareArrows, Layers3, Orbit, Search, Sprout } from 'lucide-react'
+import { useCallback, useMemo, useState } from 'react'
 import { EmptyState, InlineRetryError } from '../components/FeedbackState'
 import { CardSkeleton } from '../components/Loading'
 import { PageHeader } from '../components/PageHeader'
 import { PokemonCatalogFilters } from '../components/PokemonCatalogFilters'
-import { PokemonCard } from '../components/PokemonCard'
+import { PokemonCard, type PokemonCardGroupBadge } from '../components/PokemonCard'
 import { useLanguage } from '../contexts/LanguageContext'
+import {
+  GENERATION_ROMAN,
+  getConvergentEntry,
+  getFossilEntry,
+  getParadoxEntry,
+  getPseudoLegendaryEntry,
+  getSpecialGroupCount,
+  getStarterEntry,
+  getUltraBeastEntry,
+  groupStartersByGeneration,
+  isParadoxGroup,
+  type PokemonSpecialGroup,
+} from '../data/pokemon-special-groups'
+import type { Translate } from '../i18n/types'
 import { useApi } from '../hooks/useApi'
 import { useInfiniteScroll } from '../hooks/useInfiniteScroll'
 import { usePokemonCatalogControls } from '../hooks/usePokemonCatalogControls'
@@ -24,8 +38,84 @@ import { POKEMON_CATALOG_LIMIT } from '../config/app'
 import type { ApiList, PokemonListItem } from '../types'
 
 const LIMIT = 24
+
+function SpecialGroupIcon({ group, size }: { group: PokemonSpecialGroup; size: number }) {
+  switch (group) {
+    case 'starter':
+      return <Sprout size={size} />
+    case 'pseudo-legendary':
+      return <Crown size={size} />
+    case 'ultra-beast':
+      return <Orbit size={size} />
+    case 'paradox':
+    case 'paradox-past':
+    case 'paradox-future':
+      return <Clock size={size} />
+    case 'fossil':
+      return <Bone size={size} />
+    case 'convergent':
+      return <GitCompareArrows size={size} />
+  }
+}
+
+function pokemonGroupBadge(
+  name: string,
+  group: PokemonSpecialGroup | 'all',
+  t: Translate,
+): PokemonCardGroupBadge | undefined {
+  if (group === 'all') return undefined
+  if (group === 'starter') {
+    const entry = getStarterEntry(name)
+    if (!entry) return undefined
+    return {
+      label: t('pokedex.group.starterBadge', {
+        roman: GENERATION_ROMAN[entry.generation],
+        region: t(`pokedex.region.${entry.region}`),
+      }),
+      tone: 'starter',
+    }
+  }
+  if (group === 'pseudo-legendary') {
+    const entry = getPseudoLegendaryEntry(name)
+    if (!entry) return undefined
+    return { label: t('pokedex.group.pseudoBadge'), tone: 'pseudo' }
+  }
+  if (group === 'ultra-beast') {
+    const entry = getUltraBeastEntry(name)
+    if (!entry) return undefined
+    return { label: entry.code, tone: 'ultra-beast' }
+  }
+  if (isParadoxGroup(group)) {
+    const entry = getParadoxEntry(name)
+    if (!entry) return undefined
+    return {
+      label: t(entry.era === 'past' ? 'pokedex.group.paradoxEra.past' : 'pokedex.group.paradoxEra.future'),
+      tone: entry.era === 'past' ? 'paradox-past' : 'paradox-future',
+    }
+  }
+  if (group === 'fossil') {
+    const entry = getFossilEntry(name)
+    if (!entry) return undefined
+    const fossilNames = entry.fossils.map((item) => t(`pokedex.fossil.${item}`)).join(' + ')
+    return {
+      label: fossilNames,
+      title: t('pokedex.group.fossilTooltip', { item: fossilNames }),
+      tone: 'fossil',
+    }
+  }
+  const entry = getConvergentEntry(name)
+  if (!entry) return undefined
+  const counterpartName = prettyName(entry.counterpart)
+  return {
+    label: t('pokedex.group.convergentBadge', { name: counterpartName }),
+    title: t('pokedex.group.convergentTooltip', { name: counterpartName }),
+    tone: 'convergent',
+  }
+}
+
 export function PokedexPage() {
   const { language, t } = useLanguage()
+  const [groupStartersByGen, setGroupStartersByGen] = useState(true)
   const {
     query,
     deferredQuery,
@@ -38,6 +128,8 @@ export function PokedexPage() {
     mythical,
     baby,
     hasRarityFilter,
+    group,
+    selectGroup,
     visibleCount,
     setVisibleCount,
     shiny,
@@ -71,8 +163,9 @@ export function PokedexPage() {
         mythical,
         baby,
         rarityDetails,
+        group,
       }),
-    [catalog, legendary, mythical, baby, rarityDetails, region, regionDetails],
+    [catalog, group, legendary, mythical, baby, rarityDetails, region, regionDetails],
   )
   const filteredPokemon = useMemo(() => filterPokemonList(scopedCatalog, deferredQuery), [deferredQuery, scopedCatalog])
   const suggestions = useMemo(
@@ -83,11 +176,19 @@ export function PokedexPage() {
     () => sortPokemonList(filteredPokemon, sort, direction, pokemonDetails, language),
     [direction, filteredPokemon, language, pokemonDetails, sort],
   )
-  const visiblePokemon = useMemo(() => sortedPokemon.slice(0, visibleCount), [sortedPokemon, visibleCount])
+  const effectiveVisibleCount = group === 'starter' && groupStartersByGen ? Math.max(visibleCount, 27) : visibleCount
+  const visiblePokemon = useMemo(
+    () => sortedPokemon.slice(0, effectiveVisibleCount),
+    [effectiveVisibleCount, sortedPokemon],
+  )
+  const starterGroups = useMemo(
+    () => (group === 'starter' && groupStartersByGen ? groupStartersByGeneration(visiblePokemon) : []),
+    [group, groupStartersByGen, visiblePokemon],
+  )
   const visibleNames = useMemo(() => visiblePokemon.map((pokemon) => pokemon.name), [visiblePokemon])
   const cardDetails = usePokemonCardDetails(visibleNames, 'pokemon')
   const total = catalog.length
-  const hasMore = visibleCount < sortedPokemon.length
+  const hasMore = effectiveVisibleCount < sortedPokemon.length
 
   const loadMore = useCallback(() => {
     if (loading || sortingDetails || cardDetails.loading || !hasMore) return
@@ -108,11 +209,31 @@ export function PokedexPage() {
     updateSearchParam(filter, checked ? 'true' : '')
 
   const selectedSortMetric = pokemonSortMetricLabel(sort, t)
-  const hasResultFilter = Boolean(query || types.length > 0 || region !== 'all' || hasRarityFilter)
+  const hasResultFilter = Boolean(query || types.length > 0 || region !== 'all' || hasRarityFilter || group !== 'all')
   const hasActiveFilters = hasResultFilter || sort !== 'number' || direction !== 'asc'
   const isRarityPending = hasRarityFilter && !rarityDetails && rarity.loading
   const isRegionPending = region !== 'all' && !regionDetails && regions.loading
   const isFilterPending = isRarityPending || isRegionPending
+  const groupCatalogTotal = group !== 'all' ? getSpecialGroupCount(group) : 0
+  const hasAdditionalFiltersWithGroup = Boolean(query || types.length > 0 || region !== 'all' || hasRarityFilter)
+
+  const renderPokemonCard = (pokemon: PokemonListItem) => {
+    const value = getPokemonSortValue(pokemonDetails[pokemon.name], sort)
+    const sortMetric = value === undefined ? undefined : { label: selectedSortMetric, value }
+    return (
+      <PokemonCard
+        key={pokemon.name}
+        id={pokemon.id}
+        name={pokemon.name}
+        details={cardDetails.data[pokemon.name]}
+        loadError={Boolean(cardDetails.error && !cardDetails.data[pokemon.name])}
+        onRetry={cardDetails.retry}
+        sortMetric={sortMetric}
+        groupBadge={pokemonGroupBadge(pokemon.name, group, t)}
+        shiny={shiny}
+      />
+    )
+  }
 
   return (
     <section className="page content-width catalog-page">
@@ -154,11 +275,72 @@ export function PokedexPage() {
         baby={baby}
         onRarityChange={changeRarityFilter}
         rarityPending={isRarityPending}
+        group={group}
+        onGroupChange={selectGroup}
         hasActiveFilters={hasActiveFilters}
         onClearFilters={clearSearchParams}
         shiny={shiny}
         onShinyChange={setShiny}
       />
+      {group !== 'all' && (
+        <div className="special-group-banner" role="region" aria-label={t(`pokedex.group.${group}`)}>
+          <div className="special-group-banner-copy">
+            <span className="special-group-banner-icon" aria-hidden="true">
+              <SpecialGroupIcon group={group} size={18} />
+            </span>
+            <div>
+              <div className="special-group-banner-title">
+                <h2>{t(`pokedex.group.${group}`)}</h2>
+                <span className="special-group-count-badge">
+                  {isFilterPending
+                    ? '…'
+                    : hasAdditionalFiltersWithGroup
+                      ? t('pokedex.group.filteredCount', {
+                          visible: formatNumber(filteredPokemon.length, language),
+                          total: formatNumber(groupCatalogTotal, language),
+                        })
+                      : filteredPokemon.length === 1
+                        ? t('pokedex.group.countOne')
+                        : t('pokedex.group.countMany', { count: formatNumber(filteredPokemon.length, language) })}
+                </span>
+              </div>
+              <p>{t(`pokedex.group.${group}.desc`)}</p>
+            </div>
+          </div>
+          {group === 'starter' && (
+            <button
+              type="button"
+              className={`special-group-view-toggle${groupStartersByGen ? ' active' : ''}`}
+              aria-pressed={groupStartersByGen}
+              onClick={() => setGroupStartersByGen((current) => !current)}
+            >
+              <Layers3 size={15} aria-hidden="true" />
+              <span>{t('pokedex.group.groupByGeneration')}</span>
+            </button>
+          )}
+          {isParadoxGroup(group) && (
+            <div className="paradox-era-filter" role="group" aria-label={t('pokedex.group.paradoxEra.label')}>
+              {(
+                [
+                  ['paradox', 'pokedex.group.paradoxEra.all'],
+                  ['paradox-past', 'pokedex.group.paradoxEra.past'],
+                  ['paradox-future', 'pokedex.group.paradoxEra.future'],
+                ] as const
+              ).map(([value, labelKey]) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={`paradox-era-chip era-${value}${group === value ? ' active' : ''}`}
+                  aria-pressed={group === value}
+                  onClick={() => selectGroup(value)}
+                >
+                  {t(labelKey)}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       {(loading && !catalog.length) || isFilterPending ? (
         <CardSkeleton count={12} />
       ) : regionError && region !== 'all' && !regionDetails ? (
@@ -168,24 +350,26 @@ export function PokedexPage() {
       ) : error && !catalog.length ? (
         <InlineRetryError message={t('pokedex.loadError')} retryLabel={t('common.retry')} onRetry={retry} />
       ) : visiblePokemon.length ? (
-        <div className="pokemon-grid">
-          {visiblePokemon.map((pokemon) => {
-            const value = getPokemonSortValue(pokemonDetails[pokemon.name], sort)
-            const sortMetric = value === undefined ? undefined : { label: selectedSortMetric, value }
-            return (
-              <PokemonCard
-                key={pokemon.name}
-                id={pokemon.id}
-                name={pokemon.name}
-                details={cardDetails.data[pokemon.name]}
-                loadError={Boolean(cardDetails.error && !cardDetails.data[pokemon.name])}
-                onRetry={cardDetails.retry}
-                sortMetric={sortMetric}
-                shiny={shiny}
-              />
-            )
-          })}
-        </div>
+        group === 'starter' && groupStartersByGen ? (
+          <div className="starter-generations-list">
+            {starterGroups.map(({ generation, region: starterRegion, items }) => (
+              <section key={generation} className="starter-generation-section">
+                <header className="starter-generation-header">
+                  <h3>
+                    {t('pokedex.group.generationHeading', {
+                      roman: GENERATION_ROMAN[generation],
+                      region: t(`pokedex.region.${starterRegion}`),
+                    })}
+                  </h3>
+                  <span>{formatNumber(items.length, language)}</span>
+                </header>
+                <div className="pokemon-grid">{items.map(renderPokemonCard)}</div>
+              </section>
+            ))}
+          </div>
+        ) : (
+          <div className="pokemon-grid">{visiblePokemon.map(renderPokemonCard)}</div>
+        )
       ) : (
         <EmptyState icon={<Search />} title={t('pokedex.empty')} description={t('pokedex.tryAnother')}>
           <button className="button secondary" onClick={clearSearchParams}>

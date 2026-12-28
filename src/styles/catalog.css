@@ -1067,3 +1067,260 @@
   border-radius: 12px;
   text-align: center;
 }
+.special-group-filter {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.special-group-filter > span {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.special-group-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.special-group-chip {
+  min-height: 44px;
+  padding: 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    color 0.15s;
+}
+.special-group-chip:hover {
+  border-color: color-mix(in srgb, var(--red) 42%, var(--line));
+  background: var(--surface);
+}
+.special-group-chip.active {
+  border-color: color-mix(in srgb, var(--red) 55%, var(--line));
+  background: color-mix(in srgb, var(--red) 9%, var(--surface));
+  color: var(--red);
+}
+.special-group-chip:focus-visible,
+.paradox-era-chip:focus-visible,
+.special-group-view-toggle:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--red) 25%, transparent);
+  outline-offset: 2px;
+}
+.special-group-chip small {
+  min-width: 22px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  text-align: center;
+}
+.special-group-chip.active small {
+  background: color-mix(in srgb, var(--red) 15%, transparent);
+  color: var(--red);
+}
+.paradox-era-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.paradox-era-chip,
+.special-group-view-toggle {
+  min-height: 40px;
+  padding: 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    color 0.15s;
+}
+.paradox-era-chip:hover,
+.special-group-view-toggle:hover {
+  border-color: color-mix(in srgb, var(--red) 40%, var(--line));
+  background: var(--surface);
+}
+.paradox-era-chip.active,
+.special-group-view-toggle.active {
+  border-color: color-mix(in srgb, var(--red) 55%, var(--line));
+  background: color-mix(in srgb, var(--red) 9%, var(--surface));
+  color: var(--red);
+}
+.paradox-era-chip.era-paradox-past.active {
+  border-color: #c2410c;
+  background: #fff1eb;
+  color: #9a3412;
+}
+.paradox-era-chip.era-paradox-future.active {
+  border-color: #6d28d9;
+  background: #f3ecff;
+  color: #5b21b6;
+}
+.special-group-banner {
+  margin-bottom: 22px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.special-group-banner-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 280px;
+}
+.special-group-banner-icon {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--red) 10%, var(--surface));
+  color: var(--red);
+}
+.special-group-banner-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.special-group-banner-title h2 {
+  margin: 0;
+  font: 700 17px Outfit;
+  color: var(--ink);
+}
+.special-group-count-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.special-group-banner p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.pokemon-card-group-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin-bottom: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.35px;
+  line-height: 1.25;
+}
+.pokemon-card-group-badge.tone-starter {
+  border-color: #2f855a44;
+  background: #eaf7ef;
+  color: #1f6443;
+}
+.pokemon-card-group-badge.tone-pseudo {
+  border-color: #b7791f44;
+  background: #fef6e4;
+  color: #85520c;
+}
+.pokemon-card-group-badge.tone-ultra-beast {
+  border-color: #0e749044;
+  background: #e6f6fa;
+  color: #0c596e;
+}
+.pokemon-card-group-badge.tone-paradox-past {
+  border-color: #c2410c44;
+  background: #fff1eb;
+  color: #9a3412;
+}
+.pokemon-card-group-badge.tone-paradox-future {
+  border-color: #6d28d944;
+  background: #f3ecff;
+  color: #5b21b6;
+}
+.pokemon-card-group-badge.tone-fossil {
+  border-color: #7c5c3e44;
+  background: #f7f1e8;
+  color: #63462c;
+}
+.pokemon-card-group-badge.tone-convergent {
+  border-color: #2563eb44;
+  background: #ebf2ff;
+  color: #1d4ed8;
+}
+.starter-generations-list {
+  display: grid;
+  gap: 28px;
+}
+.starter-generation-section {
+  display: grid;
+  gap: 14px;
+}
+.starter-generation-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.starter-generation-header h3 {
+  margin: 0;
+  font: 700 16px Outfit;
+  color: var(--ink);
+}
+.starter-generation-header span {
+  min-width: 26px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+}
+@media (max-width: 720px) {
+  .special-group-banner {
+    align-items: flex-start;
+  }
+  .special-group-view-toggle {
+    width: 100%;
+    justify-content: center;
+  }
+}

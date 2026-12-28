@@ -167,6 +167,74 @@
   border-color: #70464c;
   color: #ff8585;
 }
+:root[data-theme='dark'] .special-group-chip,
+:root[data-theme='dark'] .paradox-era-chip,
+:root[data-theme='dark'] .special-group-view-toggle {
+  background: #202731;
+  border-color: #343d48;
+  color: #d4dce4;
+}
+:root[data-theme='dark'] .special-group-chip:hover,
+:root[data-theme='dark'] .paradox-era-chip:hover,
+:root[data-theme='dark'] .special-group-view-toggle:hover {
+  background: #252d37;
+}
+:root[data-theme='dark'] .special-group-chip.active,
+:root[data-theme='dark'] .paradox-era-chip.active,
+:root[data-theme='dark'] .special-group-view-toggle.active {
+  background: #492529;
+  border-color: #70464c;
+  color: #ff9c9c;
+}
+:root[data-theme='dark'] .paradox-era-chip.era-paradox-past.active {
+  background: #432419;
+  border-color: #9a3412;
+  color: #fdba74;
+}
+:root[data-theme='dark'] .paradox-era-chip.era-paradox-future.active {
+  background: #2e1f4a;
+  border-color: #7c3aed;
+  color: #d8b4fe;
+}
+:root[data-theme='dark'] .special-group-banner-icon {
+  background: #34252b;
+  color: #ff9c9c;
+}
+:root[data-theme='dark'] .pokemon-card-group-badge.tone-starter {
+  background: #173326;
+  border-color: #2f855a88;
+  color: #86efac;
+}
+:root[data-theme='dark'] .pokemon-card-group-badge.tone-pseudo {
+  background: #3a2b14;
+  border-color: #b7791f88;
+  color: #fcd34d;
+}
+:root[data-theme='dark'] .pokemon-card-group-badge.tone-ultra-beast {
+  background: #13313d;
+  border-color: #0e749088;
+  color: #67e8f9;
+}
+:root[data-theme='dark'] .pokemon-card-group-badge.tone-paradox-past {
+  background: #432419;
+  border-color: #c2410c88;
+  color: #fdba74;
+}
+:root[data-theme='dark'] .pokemon-card-group-badge.tone-paradox-future {
+  background: #2e1f4a;
+  border-color: #7c3aed88;
+  color: #d8b4fe;
+}
+:root[data-theme='dark'] .pokemon-card-group-badge.tone-fossil {
+  background: #35291e;
+  border-color: #9c755088;
+  color: #e7c8a4;
+}
+:root[data-theme='dark'] .pokemon-card-group-badge.tone-convergent {
+  background: #1b2a47;
+  border-color: #3b82f688;
+  color: #93c5fd;
+}
 :root[data-theme='dark'] .sort-metric {
   background: #252d36;
   color: #aab3bd;

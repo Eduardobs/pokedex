@@ -1,4 +1,5 @@
 import { useCallback, useDeferredValue, useState } from 'react'
+import { parsePokemonSpecialGroup, type PokemonSpecialGroup } from '../data/pokemon-special-groups'
 import type { PokemonRegion } from '../lib/pokemon-catalog'
 import {
   isPokemonRegion,
@@ -30,6 +31,9 @@ export function usePokemonCatalogControls(pageSize: number) {
   const mythical = searchParams.get('mythical') === 'true'
   const baby = searchParams.get('baby') === 'true'
   const hasRarityFilter = legendary || mythical || baby
+  const group = parsePokemonSpecialGroup(searchParams.get('group'))
+  const selectGroup = (nextGroup: PokemonSpecialGroup | 'all') =>
+    updateSearchParam('group', nextGroup, 'all', { replace: false })
 
   return {
     searchParams,
@@ -44,6 +48,8 @@ export function usePokemonCatalogControls(pageSize: number) {
     mythical,
     baby,
     hasRarityFilter,
+    group,
+    selectGroup,
     visibleCount,
     setVisibleCount,
     shiny,

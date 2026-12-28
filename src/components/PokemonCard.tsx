@@ -13,11 +13,18 @@ import { TypeBadge } from './TypeBadge'
 
 type SortMetric = { label: string; value: number }
 
+export type PokemonCardGroupBadge = {
+  label: string
+  title?: string
+  tone: 'starter' | 'pseudo' | 'ultra-beast' | 'paradox-past' | 'paradox-future' | 'fossil' | 'convergent'
+}
+
 type PokemonProps = {
   id: number
   name: string
   pokemon?: Pokemon
   sortMetric?: SortMetric
+  groupBadge?: PokemonCardGroupBadge
   shiny?: boolean
   details?: PokemonCardDetails
   loadError?: boolean
@@ -37,6 +44,7 @@ type PokemonFormProps = {
   id?: never
   name?: never
   pokemon?: never
+  groupBadge?: never
 }
 
 type Props = PokemonProps | PokemonFormProps
@@ -51,6 +59,7 @@ type PokemonCardViewProps = {
   action?: ReactNode
   category?: FormCategory
   categoryLabel?: ReactNode
+  groupBadge?: PokemonCardGroupBadge
   variation?: string
   linkState?: { fromCatalog: 'forms' }
   typeFallback?: ReactNode
@@ -73,6 +82,7 @@ function PokemonCardView({
   action,
   category,
   categoryLabel,
+  groupBadge,
   variation,
   linkState,
   typeFallback,
@@ -106,6 +116,11 @@ function PokemonCardView({
       <div className="specimen-register">
         <Link to={`/pokemon/${name}`} state={linkState} className="pokemon-card-link">
           {category && <span className="pokemon-card-category">{categoryLabel}</span>}
+          {groupBadge && (
+            <span className={`pokemon-card-group-badge tone-${groupBadge.tone}`} title={groupBadge.title}>
+              {groupBadge.label}
+            </span>
+          )}
           <h3>{displayName}</h3>
           {variation && <p className="pokemon-card-variation">{variation}</p>}
         </Link>
@@ -134,6 +149,7 @@ function PokemonSummaryCard({
   loadError,
   onRetry,
   sortMetric,
+  groupBadge,
   shiny = false,
 }: PokemonProps) {
   const { isFavorite, toggle } = useFavoritesData()
@@ -156,6 +172,7 @@ function PokemonSummaryCard({
       name={name}
       displayName={displayName}
       sortMetric={sortMetric}
+      groupBadge={groupBadge}
       types={detail?.types ?? []}
       artwork={
         <img
@@ -312,7 +329,10 @@ function arePokemonCardPropsEqual(previous: Props, next: Props) {
     previous.onRetry === next.onRetry &&
     previous.shiny === next.shiny &&
     previous.sortMetric?.label === next.sortMetric?.label &&
-    previous.sortMetric?.value === next.sortMetric?.value
+    previous.sortMetric?.value === next.sortMetric?.value &&
+    previous.groupBadge?.label === next.groupBadge?.label &&
+    previous.groupBadge?.title === next.groupBadge?.title &&
+    previous.groupBadge?.tone === next.groupBadge?.tone
   )
 }
 
