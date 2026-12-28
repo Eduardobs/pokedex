@@ -1115,3 +1115,477 @@
   margin: 0 0 1rem;
   min-width: 0;
 }
+
+/* Team Coverage Analysis */
+.team-coverage-panel {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.coverage-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+.coverage-tabs > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.coverage-tabs > button:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+.coverage-tabs > button[aria-selected='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--red);
+  box-shadow: inset 0 -3px var(--red);
+  font-weight: 700;
+}
+.coverage-tabs > button:focus-visible,
+.coverage-tera-toggle:focus-visible,
+.coverage-type-trigger:focus-visible,
+.coverage-gap-chip:focus-visible,
+.coverage-counter-pill:focus-visible,
+.coverage-table-scroll:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--red) 35%, transparent);
+  outline-offset: 2px;
+}
+.coverage-tab-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--red) 15%, var(--surface));
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 800;
+}
+.coverage-loading,
+.coverage-summary-line {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.coverage-view {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.coverage-tera-bar {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+.coverage-tera-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.coverage-tera-header strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.coverage-tera-header span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.coverage-tera-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.coverage-tera-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.coverage-tera-toggle[aria-pressed='true'] {
+  border-color: var(--red);
+  background: color-mix(in srgb, var(--red) 10%, var(--surface));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--red) 35%, transparent);
+}
+.coverage-tera-member {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.coverage-tera-active-pill {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--red) 14%, var(--surface));
+  color: var(--red);
+  font-size: 10px;
+  font-weight: 700;
+}
+.coverage-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+}
+.coverage-banner.critical {
+  border-color: color-mix(in srgb, #c73545 45%, var(--line));
+  background: color-mix(in srgb, #c73545 10%, var(--surface));
+}
+.coverage-banner.vulnerable {
+  border-color: color-mix(in srgb, #b87300 45%, var(--line));
+  background: color-mix(in srgb, #b87300 10%, var(--surface));
+}
+.coverage-banner.ok {
+  justify-content: flex-start;
+  border-color: color-mix(in srgb, #159b65 40%, var(--line));
+  background: color-mix(in srgb, #159b65 8%, var(--surface));
+}
+.coverage-banner-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.coverage-banner-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.coverage-gap-chip,
+.coverage-counter-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.coverage-counter-pill[aria-pressed='true'] {
+  border-color: var(--red);
+  background: color-mix(in srgb, var(--red) 10%, var(--surface));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--red) 35%, transparent);
+}
+.coverage-table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.coverage-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: center;
+}
+.coverage-table th,
+.coverage-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.coverage-table tbody tr:last-child th,
+.coverage-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.coverage-table thead th {
+  background: var(--surface-soft);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.coverage-table tbody th {
+  text-align: left;
+  white-space: nowrap;
+}
+.coverage-table tbody tr[data-status='critical'] {
+  background: color-mix(in srgb, #c73545 8%, var(--surface));
+}
+.coverage-table tbody tr[data-status='uncovered'] {
+  background: color-mix(in srgb, #c73545 8%, var(--surface));
+}
+.coverage-table tbody tr[data-selected='true'] {
+  box-shadow: inset 3px 0 0 var(--red);
+}
+.coverage-member-col {
+  display: table-cell;
+  vertical-align: middle;
+}
+.coverage-member-col > span {
+  display: block;
+  max-width: 100px;
+  margin: 0 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.coverage-type-trigger {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 2px 4px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+.coverage-type-trigger:hover {
+  border-color: var(--line);
+  background: var(--surface-soft);
+}
+.coverage-mult {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.coverage-mult.quad-weak {
+  background: #9f1c2c;
+  color: #fff;
+}
+.coverage-mult.weak {
+  background: #c73545;
+  color: #fff;
+}
+.coverage-mult.neutral {
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+.coverage-mult.resist {
+  background: #159b65;
+  color: #fff;
+}
+.coverage-mult.quad-resist {
+  background: #0d6e47;
+  color: #fff;
+}
+.coverage-mult.immune {
+  background: #59616a;
+  color: #fff;
+}
+.coverage-ability-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f5b700;
+  border: 1px solid var(--surface);
+}
+.coverage-count {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.coverage-count.weak {
+  color: #c73545;
+}
+.coverage-count.resist {
+  color: #159b65;
+}
+.coverage-count.immune {
+  color: var(--muted);
+}
+.coverage-status-cell {
+  text-align: left;
+  white-space: nowrap;
+}
+.coverage-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.coverage-status-badge.critical {
+  background: color-mix(in srgb, #c73545 16%, var(--surface));
+  color: #a61c2c;
+}
+.coverage-status-badge.vulnerable {
+  background: color-mix(in srgb, #b87300 16%, var(--surface));
+  color: #8a5600;
+}
+.coverage-status-badge.covered {
+  background: color-mix(in srgb, #159b65 14%, var(--surface));
+  color: #0e7249;
+}
+:root[data-theme='dark'] .coverage-count.weak,
+:root[data-theme='dark'] .coverage-status-badge.critical {
+  color: #ff8c98;
+}
+:root[data-theme='dark'] .coverage-status-badge.vulnerable {
+  color: #f6c453;
+}
+:root[data-theme='dark'] .coverage-count.resist,
+:root[data-theme='dark'] .coverage-status-badge.covered {
+  color: #5ce0a8;
+}
+
+.coverage-suggestions {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+.coverage-suggestions-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.coverage-suggestions-header h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.coverage-counter-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.coverage-counter-group {
+  display: grid;
+  gap: 6px;
+}
+.coverage-counter-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.coverage-counter-pills,
+.coverage-ability-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.coverage-ability-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.coverage-ability-chip:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+.coverage-suggestions-body {
+  display: grid;
+  gap: 12px;
+}
+.coverage-suggestions-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.coverage-suggestions-toolbar .search-field {
+  flex: 1 1 220px;
+}
+.coverage-suggestions-subtitle {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.coverage-move-suggestions {
+  display: grid;
+  gap: 14px;
+}
+.coverage-suggestion-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.coverage-suggestion-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  font-size: 13px;
+}
+.coverage-suggestion-item a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.coverage-suggestion-item a:hover {
+  color: var(--red);
+  text-decoration: underline;
+}
+.coverage-suggestion-move {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+.coverage-suggestion-move small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.coverage-suggestion-tag {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+@media (max-width: 720px) {
+  .coverage-suggestion-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -18,6 +18,7 @@ import { PageHeader } from '../components/PageHeader'
 import { SearchField } from '../components/SearchField'
 import { SelectMenu } from '../components/SelectMenu'
 import { TeamTabs } from '../components/TeamTabs'
+import { TeamCoveragePanel } from '../components/TeamCoveragePanel'
 import { ApiFeedback } from '../components/TeamMemberEditor'
 
 export function TeamsPage() {
@@ -259,6 +260,18 @@ export function TeamsPage() {
           <NotebookSection index={2} title={t('teams.members')}>
             <TeamTabs team={team} onChange={change} />
           </NotebookSection>
+          {team.members.length > 0 && (
+            <NotebookSection index={3} title={t('teams.coverage.title')} description={t('teams.coverage.description')}>
+              <TeamCoveragePanel
+                team={team}
+                onAddPokemon={(pokemon, genderRate) => {
+                  if (team.members.length < TEAM_LIMITS.members) {
+                    change({ ...team, members: [...team.members, newMember(pokemon, genderRate)] })
+                  }
+                }}
+              />
+            </NotebookSection>
+          )}
         </div>
       )}
       {deleteConfirmationOpen && team && (
