@@ -16,7 +16,7 @@ import { formCategory, formLabels } from '../lib/pokemon-forms'
 import { defaultPokemonNameForSpecies, pokemonVariantForSpeciesGender } from '../lib/pokemon-species'
 import type { EvolutionChain, EvolutionNode } from '../types'
 
-type SortMetric = { label: string; value: number }
+type SortMetric = { label: string; value: number | string }
 
 type Props = {
   family: EvolutionFamilyIndexEntry
@@ -209,7 +209,8 @@ export const EvolutionLineCard = memo(function EvolutionLineCard({
               )}
               {sortMetric && (
                 <span className="pill-metric">
-                  {sortMetric.label}: {formatNumber(sortMetric.value, language)}
+                  {sortMetric.label}:{' '}
+                  {typeof sortMetric.value === 'number' ? formatNumber(sortMetric.value, language) : sortMetric.value}
                 </span>
               )}
             </div>

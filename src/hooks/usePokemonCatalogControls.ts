@@ -2,10 +2,14 @@ import { useCallback, useDeferredValue, useState } from 'react'
 import { parsePokemonSpecialGroup, type PokemonSpecialGroup } from '../data/pokemon-special-groups'
 import type { PokemonRegion } from '../lib/pokemon-catalog'
 import {
+  isPokemonEvFilter,
+  isPokemonGenderRatioFilter,
   isPokemonRegion,
   parsePokemonTypes,
   POKEMON_SORT_KEYS,
   togglePokemonType,
+  type PokemonEvFilter,
+  type PokemonGenderRatioFilter,
   type PokemonType,
 } from '../lib/pokemon-directory'
 import type { PokemonSortDirection, PokemonSortKey } from '../lib/pokemon-sort'
@@ -40,6 +44,12 @@ export function usePokemonCatalogControls(pageSize: number) {
   const group = parsePokemonSpecialGroup(searchParams.get('group'))
   const selectGroup = (nextGroup: PokemonSpecialGroup | 'all') =>
     updateSearchParam('group', nextGroup, 'all', { replace: false })
+  const requestedEv = searchParams.get('ev') ?? 'all'
+  const evYield: PokemonEvFilter = isPokemonEvFilter(requestedEv) ? requestedEv : 'all'
+  const selectEvYield = (nextEv: PokemonEvFilter) => updateSearchParam('ev', nextEv, 'all')
+  const requestedGender = searchParams.get('gender') ?? 'all'
+  const genderRatio: PokemonGenderRatioFilter = isPokemonGenderRatioFilter(requestedGender) ? requestedGender : 'all'
+  const selectGenderRatio = (nextGender: PokemonGenderRatioFilter) => updateSearchParam('gender', nextGender, 'all')
   const view = parsePokedexViewMode(searchParams.get('view'))
   const selectView = (nextView: PokedexViewMode) => updateSearchParam('view', nextView, 'grid', { replace: false })
 
@@ -58,6 +68,10 @@ export function usePokemonCatalogControls(pageSize: number) {
     hasRarityFilter,
     group,
     selectGroup,
+    evYield,
+    selectEvYield,
+    genderRatio,
+    selectGenderRatio,
     view,
     selectView,
     visibleCount,

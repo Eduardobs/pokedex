@@ -25,8 +25,23 @@ vi.mock('../lib/pokemon-catalog', async (importOriginal) => ({
   fetchPokemonSortDetails: fetchPokemonSortDetailsMock,
 }))
 vi.mock('../components/PokemonCard', () => ({
-  PokemonCard: ({ resource, category, shiny }: { resource?: NamedResource; category?: string; shiny?: boolean }) => (
-    <div data-testid="form-card" data-category={category} data-shiny={shiny ? 'true' : 'false'}>
+  PokemonCard: ({
+    resource,
+    category,
+    shiny,
+    sortMetric,
+  }: {
+    resource?: NamedResource
+    category?: string
+    shiny?: boolean
+    sortMetric?: { label: string; value: number | string }
+  }) => (
+    <div
+      data-testid="form-card"
+      data-category={category}
+      data-shiny={shiny ? 'true' : 'false'}
+      data-sort-metric={sortMetric ? `${sortMetric.label}: ${sortMetric.value}` : ''}
+    >
       {resource?.name}
     </div>
   ),
@@ -189,5 +204,49 @@ describe('FormsPage expanded categories', () => {
     await waitFor(() =>
       expect(screen.getAllByTestId('form-card').map((card) => card.textContent)).toEqual(['vivillon-savanna']),
     )
+  })
+
+  it('filters by EV yield, persists URL params, and exposes formatted sortMetric badges including missing values', async () => {
+    const makeStats = (efforts: Partial<Record<string, number>>) =>
+      ['hp', 'attack', 'defense', 'special-attack', 'special-defense', 'speed'].map((name) => ({
+        base_stat: 60,
+        effort: efforts[name] ?? 0,
+        stat: { name, url: '' },
+      }))
+
+    fetchPokemonSortDetailsMock.mockResolvedValue({
+      'raichu-alola': { stats: makeStats({ speed: 3 }), weight: 210, genderRate: 4 },
+      'rotom-heat': { stats: makeStats({ speed: 1, 'special-attack': 1 }), weight: 3, genderRate: -1 },
+      'charizard-mega-x': { stats: makeStats({ 'special-attack': 3 }), weight: null, genderRate: 1 },
+    })
+
+    renderForms('/forms?ev=speed&sort=ev-speed&order=desc')
+
+    await waitFor(() =>
+      expect(screen.getAllByTestId('form-card').map((card) => card.textContent)).toEqual([
+        'raichu-alola',
+        'rotom-heat',
+      ]),
+    )
+    expect(screen.getAllByTestId('form-card').map((card) => card.getAttribute('data-sort-metric'))).toEqual([
+      'EV: +3 Vel',
+      'EV: +1 Vel',
+    ])
+
+    // Switch to weight descending without EV filter to confirm missing values move to the end with "—"
+    fireEvent.click(screen.getByRole('button', { name: 'Remover filtro: EV: Velocidade' }))
+    fireEvent.click(screen.getByRole('combobox', { name: 'Ordenar por' }))
+    fireEvent.click(screen.getByRole('option', { name: 'Peso (kg)' }))
+
+    await waitFor(() => {
+      const cards = screen.getAllByTestId('form-card')
+      expect(cards[0]).toHaveTextContent('raichu-alola')
+      expect(cards[0]).toHaveAttribute('data-sort-metric', 'Peso: 21 kg')
+      expect(cards[1]).toHaveTextContent('rotom-heat')
+      expect(cards[1]).toHaveAttribute('data-sort-metric', 'Peso: 0,3 kg')
+      const charizardCard = cards.find((card) => card.textContent === 'charizard-mega-x')
+      expect(charizardCard).toHaveAttribute('data-sort-metric', 'Peso: —')
+    })
+    expect(screen.getByTestId('location-search')).toHaveTextContent('?sort=weight&order=desc')
   })
 })

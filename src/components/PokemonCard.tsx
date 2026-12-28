@@ -11,7 +11,7 @@ import { FallbackImage } from './FallbackImage'
 import { MegaEvolutionIcon } from './MegaEvolutionIcon'
 import { TypeBadge } from './TypeBadge'
 
-type SortMetric = { label: string; value: number }
+type SortMetric = { label: string; value: number | string }
 
 export type PokemonCardGroupBadge = {
   label: string

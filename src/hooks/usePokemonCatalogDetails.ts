@@ -6,6 +6,7 @@ import {
   type PokemonRarityDetails,
   type PokemonRegion,
 } from '../lib/pokemon-catalog'
+import type { PokemonEvFilter, PokemonGenderRatioFilter } from '../lib/pokemon-directory'
 import { pokemonSortNeedsDetails, type PokemonSortDetails, type PokemonSortKey } from '../lib/pokemon-sort'
 
 type CatalogDetailsState<T> = {
@@ -64,15 +65,21 @@ type PokemonCatalogDetailsOptions = {
   hasRarityFilter: boolean
   region: PokemonRegion | 'all'
   sort: PokemonSortKey
+  evYield?: PokemonEvFilter
+  genderRatio?: PokemonGenderRatioFilter
 }
 
-export function usePokemonCatalogDetails({ hasRarityFilter, region, sort }: PokemonCatalogDetailsOptions) {
+export function usePokemonCatalogDetails({
+  hasRarityFilter,
+  region,
+  sort,
+  evYield = 'all',
+  genderRatio = 'all',
+}: PokemonCatalogDetailsOptions) {
   const rarity = useCatalogDetails<Record<string, PokemonRarityDetails>>(hasRarityFilter, fetchPokemonRarityDetails)
   const regions = useCatalogDetails<Record<string, PokemonRegion>>(region !== 'all', fetchPokemonRegionDetails)
-  const sorting = useCatalogDetails<Record<string, PokemonSortDetails>>(
-    pokemonSortNeedsDetails(sort),
-    fetchPokemonSortDetails,
-  )
+  const needsSortDetails = pokemonSortNeedsDetails(sort) || evYield !== 'all' || genderRatio !== 'all'
+  const sorting = useCatalogDetails<Record<string, PokemonSortDetails>>(needsSortDetails, fetchPokemonSortDetails)
 
   return { rarity, regions, sorting }
 }

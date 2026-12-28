@@ -22,8 +22,23 @@ describe('Pokédex stat catalog', () => {
           pokemon: [
             {
               name: 'pikachu',
-              pokemonstats: stats,
+              height: 4,
+              weight: 60,
+              base_experience: 112,
+              pokemonstats: stats.map((entry) => ({
+                ...entry,
+                effort: entry.stat.name === 'speed' ? 2 : 0,
+              })),
               ignored: 'value',
+            },
+          ],
+          pokemonspecies: [
+            {
+              name: 'pikachu',
+              capture_rate: 190,
+              base_happiness: 50,
+              gender_rate: 4,
+              pokemons: [{ name: 'pikachu' }],
             },
           ],
         },
@@ -32,11 +47,91 @@ describe('Pokédex stat catalog', () => {
       pikachu: {
         stats: stats.map(({ base_stat, stat }) => ({
           base_stat,
-          effort: 0,
+          effort: stat.name === 'speed' ? 2 : 0,
           stat: { ...stat, url: '' },
         })),
+        height: 4,
+        weight: 60,
+        baseExperience: 112,
+        captureRate: 190,
+        baseHappiness: 50,
+        genderRate: 4,
       },
     })
+  })
+
+  it('allows null optional metrics and rejects invalid metric ranges', () => {
+    expect(
+      parsePokemonSortDetails({
+        data: {
+          pokemon: [
+            {
+              name: 'walking-wake',
+              height: 35,
+              weight: 2800,
+              base_experience: null,
+              pokemonstats: stats,
+            },
+          ],
+          pokemonspecies: [
+            {
+              name: 'walking-wake',
+              capture_rate: 5,
+              base_happiness: null,
+              gender_rate: -1,
+              pokemons: [{ name: 'walking-wake' }],
+            },
+          ],
+        },
+      })['walking-wake'],
+    ).toMatchObject({
+      height: 35,
+      weight: 2800,
+      baseExperience: null,
+      captureRate: 5,
+      baseHappiness: null,
+      genderRate: -1,
+    })
+
+    expect(() =>
+      parsePokemonSortDetails({
+        data: {
+          pokemon: [{ name: 'pikachu', height: -1, pokemonstats: stats }],
+        },
+      }),
+    ).toThrow(ApiError)
+    expect(() =>
+      parsePokemonSortDetails({
+        data: {
+          pokemon: [{ name: 'pikachu', pokemonstats: stats }],
+          pokemonspecies: [
+            {
+              name: 'pikachu',
+              capture_rate: 300,
+              base_happiness: 50,
+              gender_rate: 4,
+              pokemons: [{ name: 'pikachu' }],
+            },
+          ],
+        },
+      }),
+    ).toThrow(ApiError)
+    expect(() =>
+      parsePokemonSortDetails({
+        data: {
+          pokemon: [{ name: 'pikachu', pokemonstats: stats }],
+          pokemonspecies: [
+            {
+              name: 'pikachu',
+              capture_rate: 190,
+              base_happiness: 50,
+              gender_rate: 9,
+              pokemons: [{ name: 'pikachu' }],
+            },
+          ],
+        },
+      }),
+    ).toThrow(ApiError)
   })
 
   it('rejects unexpected names and stats', () => {

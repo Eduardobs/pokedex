@@ -13,8 +13,12 @@ import { useInfiniteScroll } from '../hooks/useInfiniteScroll'
 import { usePokemonCatalogControls } from '../hooks/usePokemonCatalogControls'
 import { usePokemonCatalogDetails } from '../hooks/usePokemonCatalogDetails'
 import { formatNumber, normalizeSearchText, prettyName } from '../lib/api'
-import { filterPokemonCatalogMetadata, pokemonSearchSuggestions } from '../lib/pokemon-directory'
-import { sortPokemonList } from '../lib/pokemon-sort'
+import {
+  filterPokemonCatalogMetadata,
+  formatPokemonSortMetric,
+  pokemonSearchSuggestions,
+} from '../lib/pokemon-directory'
+import { getPokemonSortValue, sortPokemonList } from '../lib/pokemon-sort'
 import type { PokemonListItem } from '../types'
 
 const PAGE_SIZE = 24
@@ -37,6 +41,10 @@ export function GenderDifferencesPage() {
     hasRarityFilter,
     group,
     selectGroup,
+    evYield,
+    selectEvYield,
+    genderRatio,
+    selectGenderRatio,
     visibleCount,
     setVisibleCount,
     updateSearchParam,
@@ -47,6 +55,8 @@ export function GenderDifferencesPage() {
     hasRarityFilter,
     region: 'all',
     sort,
+    evYield,
+    genderRatio,
   })
   const rarityDetails = rarity.data
   const pokemonDetails = useMemo(() => sorting.data ?? {}, [sorting.data])
@@ -56,6 +66,8 @@ export function GenderDifferencesPage() {
 
   const { data: catalog, loading, error, retry } = useGenderDifferenceCatalog()
 
+  const hasSortMetadataFilter = evYield !== 'all' || genderRatio !== 'all'
+
   const scopedEntries = useMemo(() => {
     const base = catalog ?? []
     const byTypeAndRegion = base.filter((entry) => {
@@ -63,7 +75,7 @@ export function GenderDifferencesPage() {
       if (types.length > 0 && !types.every((type) => entry.types.includes(type))) return false
       return true
     })
-    if (!hasRarityFilter && group === 'all') return byTypeAndRegion
+    if (!hasRarityFilter && group === 'all' && !hasSortMetadataFilter) return byTypeAndRegion
     const mapped = byTypeAndRegion.map((entry) => ({ name: entry.pokemonName, entry }))
     return filterPokemonCatalogMetadata(mapped, {
       region: 'all',
@@ -73,8 +85,25 @@ export function GenderDifferencesPage() {
       baby,
       rarityDetails,
       group,
+      evYield,
+      genderRatio,
+      sortDetails: sorting.data,
     }).map(({ entry }) => entry)
-  }, [baby, catalog, group, hasRarityFilter, legendary, mythical, rarityDetails, region, types])
+  }, [
+    baby,
+    catalog,
+    evYield,
+    genderRatio,
+    group,
+    hasRarityFilter,
+    hasSortMetadataFilter,
+    legendary,
+    mythical,
+    rarityDetails,
+    region,
+    sorting.data,
+    types,
+  ])
 
   const normalizedQuery = normalizeSearchText(deferredQuery)
   const numericQuery = normalizedQuery.replace(/^#/, '')
@@ -141,9 +170,13 @@ export function GenderDifferencesPage() {
     updateSearchParam(filter, checked ? 'true' : '')
   const changeShiny = (next: boolean) => updateSearchParam('shiny', next ? '1' : '')
 
-  const hasResultFilter = Boolean(query || types.length > 0 || region !== 'all' || hasRarityFilter || group !== 'all')
+  const hasResultFilter = Boolean(
+    query || types.length > 0 || region !== 'all' || hasRarityFilter || group !== 'all' || hasSortMetadataFilter,
+  )
   const hasActiveFilters = hasResultFilter || sort !== 'number' || direction !== 'asc' || shiny
   const isRarityPending = hasRarityFilter && !rarityDetails && rarity.loading
+  const isSortMetadataPending = hasSortMetadataFilter && !sorting.data && sorting.loading
+  const isFilterPending = isRarityPending || isSortMetadataPending
 
   if (loading) {
     return (
@@ -185,7 +218,7 @@ export function GenderDifferencesPage() {
         aside={
           <div className="result-count" aria-live="polite">
             <b>
-              {isRarityPending ? '…' : formatNumber(hasResultFilter ? sortedEntries.length : catalog.length, language)}
+              {isFilterPending ? '…' : formatNumber(hasResultFilter ? sortedEntries.length : catalog.length, language)}
             </b>
             <span>{hasResultFilter ? t('genderDifferences.resultsLabel') : t('genderDifferences.speciesCount')}</span>
           </div>
@@ -221,6 +254,10 @@ export function GenderDifferencesPage() {
         rarityPending={isRarityPending}
         group={group}
         onGroupChange={selectGroup}
+        evYield={evYield}
+        onEvYieldChange={selectEvYield}
+        genderRatio={genderRatio}
+        onGenderRatioChange={selectGenderRatio}
         hasActiveFilters={hasActiveFilters}
         onClearFilters={clearSearchParams}
         shiny={shiny}
@@ -235,24 +272,31 @@ export function GenderDifferencesPage() {
         />
       )}
 
-      {isRarityPending ? (
+      {isFilterPending ? (
         <CardSkeleton count={8} />
       ) : rarityError && hasRarityFilter && !rarityDetails ? (
         <InlineRetryError message={t('pokedex.rarity.error')} retryLabel={t('common.retry')} onRetry={rarity.retry} />
+      ) : sortError && hasSortMetadataFilter && !sorting.data ? (
+        <InlineRetryError message={t('pokedex.sort.error')} retryLabel={t('common.retry')} onRetry={sorting.retry} />
       ) : visible.length > 0 ? (
         <div className="gender-diff-grid">
-          {visible.map((entry) => (
-            <GenderDifferenceCard
-              key={entry.id}
-              entry={entry}
-              sprites={spritesState.data[entry.pokemonName]}
-              spritesLoading={spritesState.loading}
-              spritesError={Boolean(spritesState.error)}
-              onRetrySprites={spritesState.retry}
-              globalShiny={shiny}
-              catalogSearch={location.search}
-            />
-          ))}
+          {visible.map((entry) => {
+            const value = getPokemonSortValue(pokemonDetails[entry.pokemonName], sort)
+            const sortMetric = sorting.data ? formatPokemonSortMetric(sort, value, t, language) : undefined
+            return (
+              <GenderDifferenceCard
+                key={entry.id}
+                entry={entry}
+                sprites={spritesState.data[entry.pokemonName]}
+                spritesLoading={spritesState.loading}
+                spritesError={Boolean(spritesState.error)}
+                onRetrySprites={spritesState.retry}
+                globalShiny={shiny}
+                catalogSearch={location.search}
+                sortMetric={sortMetric}
+              />
+            )
+          })}
         </div>
       ) : (
         <EmptyState
@@ -266,7 +310,7 @@ export function GenderDifferencesPage() {
         </EmptyState>
       )}
 
-      {hasMore && !isRarityPending && (
+      {hasMore && !isFilterPending && (
         <div className="infinite-loader" ref={sentinelRef} role="status" aria-live="polite">
           <span className="pokeball-spinner" />
           <button type="button" onClick={loadMore} disabled={sortingDetails || spritesState.loading}>

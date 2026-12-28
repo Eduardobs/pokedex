@@ -33,8 +33,8 @@ import { formatNumber, pokemonListItems, prettyName } from '../lib/api'
 import { EVOLUTION_LINE_PAGE_SIZE, filterAndSortEvolutionFamilies } from '../lib/evolution-line-catalog'
 import {
   filterPokemonCatalogMetadata,
+  formatPokemonSortMetric,
   pokemonSearchSuggestions,
-  pokemonSortMetricLabel,
 } from '../lib/pokemon-directory'
 import { filterPokemonList, getPokemonSortValue, sortPokemonList } from '../lib/pokemon-sort'
 import { POKEMON_CATALOG_LIMIT } from '../config/app'
@@ -134,6 +134,10 @@ export function PokedexPage() {
     hasRarityFilter,
     group,
     selectGroup,
+    evYield,
+    selectEvYield,
+    genderRatio,
+    selectGenderRatio,
     view,
     selectView,
     visibleCount,
@@ -148,6 +152,8 @@ export function PokedexPage() {
     hasRarityFilter,
     region,
     sort,
+    evYield,
+    genderRatio,
   })
   const rarityDetails = rarity.data
   const regionDetails = regions.data
@@ -171,8 +177,23 @@ export function PokedexPage() {
         baby,
         rarityDetails,
         group,
+        evYield,
+        genderRatio,
+        sortDetails: sorting.data,
       }),
-    [catalog, group, legendary, mythical, baby, rarityDetails, region, regionDetails],
+    [
+      catalog,
+      evYield,
+      genderRatio,
+      group,
+      legendary,
+      mythical,
+      baby,
+      rarityDetails,
+      region,
+      regionDetails,
+      sorting.data,
+    ],
   )
   const filteredPokemon = useMemo(() => filterPokemonList(scopedCatalog, deferredQuery), [deferredQuery, scopedCatalog])
   const suggestions = useMemo(
@@ -200,8 +221,10 @@ export function PokedexPage() {
   const evolutionIndex = usePokemonEvolutionIndex(isEvolutionLineView)
   const catalogNames = useMemo(() => new Set(catalog.map((pokemon) => pokemon.name)), [catalog])
   const matchedNames = useMemo(() => new Set(filteredPokemon.map((pokemon) => pokemon.name)), [filteredPokemon])
-  const selectedSortMetric = pokemonSortMetricLabel(sort, t)
-  const hasResultFilter = Boolean(query || types.length > 0 || region !== 'all' || hasRarityFilter || group !== 'all')
+  const hasSortMetadataFilter = evYield !== 'all' || genderRatio !== 'all'
+  const hasResultFilter = Boolean(
+    query || types.length > 0 || region !== 'all' || hasRarityFilter || group !== 'all' || hasSortMetadataFilter,
+  )
   const hasActiveFilters = hasResultFilter || sort !== 'number' || direction !== 'asc'
   const evolutionFamilies = useMemo(
     () =>
@@ -275,14 +298,17 @@ export function PokedexPage() {
 
   const isRarityPending = hasRarityFilter && !rarityDetails && rarity.loading
   const isRegionPending = region !== 'all' && !regionDetails && regions.loading
+  const isSortMetadataPending = hasSortMetadataFilter && !sorting.data && sorting.loading
   const isEvolutionIndexPending = isEvolutionLineView && !evolutionIndex.data && evolutionIndex.loading
-  const isFilterPending = isRarityPending || isRegionPending || isEvolutionIndexPending
+  const isFilterPending = isRarityPending || isRegionPending || isSortMetadataPending || isEvolutionIndexPending
   const groupCatalogTotal = group !== 'all' ? getSpecialGroupCount(group) : 0
-  const hasAdditionalFiltersWithGroup = Boolean(query || types.length > 0 || region !== 'all' || hasRarityFilter)
+  const hasAdditionalFiltersWithGroup = Boolean(
+    query || types.length > 0 || region !== 'all' || hasRarityFilter || hasSortMetadataFilter,
+  )
 
   const renderPokemonCard = (pokemon: PokemonListItem) => {
     const value = getPokemonSortValue(pokemonDetails[pokemon.name], sort)
-    const sortMetric = value === undefined ? undefined : { label: selectedSortMetric, value }
+    const sortMetric = sorting.data ? formatPokemonSortMetric(sort, value, t, language) : undefined
     return (
       <PokemonCard
         key={pokemon.name}
@@ -353,6 +379,10 @@ export function PokedexPage() {
         rarityPending={isRarityPending}
         group={group}
         onGroupChange={selectGroup}
+        evYield={evYield}
+        onEvYieldChange={selectEvYield}
+        genderRatio={genderRatio}
+        onGenderRatioChange={selectGenderRatio}
         view={view}
         onViewChange={selectView}
         hasActiveFilters={hasActiveFilters}
@@ -425,6 +455,8 @@ export function PokedexPage() {
         <InlineRetryError message={t('pokedex.region.error')} retryLabel={t('common.retry')} onRetry={regions.retry} />
       ) : rarityError && hasRarityFilter && !rarityDetails ? (
         <InlineRetryError message={t('pokedex.rarity.error')} retryLabel={t('common.retry')} onRetry={rarity.retry} />
+      ) : sortError && hasSortMetadataFilter && !sorting.data ? (
+        <InlineRetryError message={t('pokedex.sort.error')} retryLabel={t('common.retry')} onRetry={sorting.retry} />
       ) : isEvolutionLineView && evolutionIndex.error && !evolutionIndex.data ? (
         <InlineRetryError
           message={t('pokedex.evolutionLine.indexError')}
@@ -470,9 +502,7 @@ export function PokedexPage() {
                   hasFilter={hasResultFilter}
                   showMatchesOnly={showMatchesOnly}
                   shiny={shiny}
-                  sortMetric={
-                    sortMetricValue !== undefined ? { label: selectedSortMetric, value: sortMetricValue } : undefined
-                  }
+                  sortMetric={sorting.data ? formatPokemonSortMetric(sort, sortMetricValue, t, language) : undefined}
                 />
               ))}
             </div>

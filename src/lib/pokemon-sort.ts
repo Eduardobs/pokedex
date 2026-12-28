@@ -1,14 +1,56 @@
 import type { Pokemon, PokemonListItem } from '../types'
 import { normalizeSearchText } from './api'
 
-export type PokemonSortDetails = Pick<Pokemon, 'stats'>
+export const POKEMON_STAT_KEYS = ['hp', 'attack', 'defense', 'special-attack', 'special-defense', 'speed'] as const
+
+export type PokemonStatKey = (typeof POKEMON_STAT_KEYS)[number]
+
+export type PokemonEvSortKey =
+  'ev-total' | 'ev-hp' | 'ev-attack' | 'ev-defense' | 'ev-special-attack' | 'ev-special-defense' | 'ev-speed'
+
+export type PokemonSortDetails = Pick<Pokemon, 'stats'> & {
+  height?: number | null
+  weight?: number | null
+  baseExperience?: number | null
+  captureRate?: number | null
+  baseHappiness?: number | null
+  genderRate?: number | null
+}
 
 export type PokemonSortKey =
-  'number' | 'name' | 'total' | 'hp' | 'attack' | 'defense' | 'special-attack' | 'special-defense' | 'speed'
+  | 'number'
+  | 'name'
+  | 'total'
+  | PokemonStatKey
+  | 'height'
+  | 'weight'
+  | 'base-experience'
+  | 'capture-rate'
+  | 'base-happiness'
+  | PokemonEvSortKey
+  | 'gender-ratio'
 
 export type PokemonSortDirection = 'asc' | 'desc'
 
 export const pokemonSortNeedsDetails = (sort: PokemonSortKey) => sort !== 'number' && sort !== 'name'
+
+const EV_SORT_STAT_MAP: Readonly<Record<Exclude<PokemonEvSortKey, 'ev-total'>, PokemonStatKey>> = {
+  'ev-hp': 'hp',
+  'ev-attack': 'attack',
+  'ev-defense': 'defense',
+  'ev-special-attack': 'special-attack',
+  'ev-special-defense': 'special-defense',
+  'ev-speed': 'speed',
+}
+
+export function getPokemonEvSortStat(sort: PokemonSortKey): PokemonStatKey | undefined {
+  return sort in EV_SORT_STAT_MAP ? EV_SORT_STAT_MAP[sort as Exclude<PokemonEvSortKey, 'ev-total'>] : undefined
+}
+
+export function getPokemonEvYield(pokemon: PokemonSortDetails | undefined, stat: PokemonStatKey): number | undefined {
+  if (!pokemon) return undefined
+  return pokemon.stats.find((entry) => entry.stat.name === stat)?.effort
+}
 
 export function filterPokemonList(pokemon: PokemonListItem[], query: string): PokemonListItem[] {
   const normalizedQuery = normalizeSearchText(query)
@@ -21,6 +63,15 @@ export function filterPokemonList(pokemon: PokemonListItem[], query: string): Po
 export function getPokemonSortValue(pokemon: PokemonSortDetails | undefined, sort: PokemonSortKey): number | undefined {
   if (!pokemon || !pokemonSortNeedsDetails(sort)) return undefined
   if (sort === 'total') return pokemon.stats.reduce((total, stat) => total + stat.base_stat, 0)
+  if (sort === 'height') return pokemon.height ?? undefined
+  if (sort === 'weight') return pokemon.weight ?? undefined
+  if (sort === 'base-experience') return pokemon.baseExperience ?? undefined
+  if (sort === 'capture-rate') return pokemon.captureRate ?? undefined
+  if (sort === 'base-happiness') return pokemon.baseHappiness ?? undefined
+  if (sort === 'gender-ratio') return pokemon.genderRate ?? undefined
+  if (sort === 'ev-total') return pokemon.stats.reduce((total, stat) => total + stat.effort, 0)
+  const evStat = getPokemonEvSortStat(sort)
+  if (evStat) return getPokemonEvYield(pokemon, evStat)
   return pokemon.stats.find((stat) => stat.stat.name === sort)?.base_stat
 }
 

@@ -1,5 +1,22 @@
 import { describe, expect, it, vi } from 'vitest'
-import { filterPokemonCatalogMetadata, pokemonSearchSuggestions } from './pokemon-directory'
+import { messages } from '../i18n/messages'
+import type { Language, Translate } from '../i18n/types'
+import {
+  filterPokemonCatalogMetadata,
+  formatPokemonSortMetric,
+  matchesGenderRatioFilter,
+  pokemonSearchSuggestions,
+} from './pokemon-directory'
+import type { PokemonSortDetails } from './pokemon-sort'
+
+function createTranslator(language: Language): Translate {
+  return (key, values) => {
+    const template = messages[language][key] ?? key
+    return values
+      ? template.replace(/\{(\w+)\}/g, (_, token: string) => String(values[token] ?? `{${token}}`))
+      : template
+  }
+}
 
 const pokemon = [
   { id: 6, name: 'charizard-mega-x' },
@@ -145,5 +162,89 @@ describe('pokemonSearchSuggestions', () => {
   it('does not suggest entries for empty or numeric-only queries', () => {
     expect(pokemonSearchSuggestions(pokemon, '')).toEqual([])
     expect(pokemonSearchSuggestions(pokemon, '26')).toEqual([])
+  })
+})
+
+describe('EV yield and gender ratio filtering', () => {
+  const makeDetail = (efforts: Partial<Record<string, number>>, genderRate: number | null): PokemonSortDetails => ({
+    stats: ['hp', 'attack', 'defense', 'special-attack', 'special-defense', 'speed'].map((name) => ({
+      base_stat: 50,
+      effort: efforts[name] ?? 0,
+      stat: { name, url: '' },
+    })),
+    genderRate,
+  })
+
+  const entries = [
+    { name: 'pikachu' },
+    { name: 'chansey' },
+    { name: 'nidoking' },
+    { name: 'ditto' },
+    { name: 'missing' },
+  ]
+  const sortDetails: Record<string, PokemonSortDetails> = {
+    pikachu: makeDetail({ speed: 2 }, 4),
+    chansey: makeDetail({ hp: 2 }, 8),
+    nidoking: makeDetail({ attack: 3 }, 0),
+    ditto: makeDetail({ hp: 1 }, -1),
+    missing: makeDetail({}, null),
+  }
+
+  const base = {
+    region: 'all' as const,
+    regionDetails: null,
+    legendary: false,
+    mythical: false,
+    baby: false,
+    rarityDetails: null,
+    sortDetails,
+  }
+
+  it('filters by EV yield stat and requires loaded sortDetails', () => {
+    expect(filterPokemonCatalogMetadata(entries, { ...base, evYield: 'speed' })).toEqual([{ name: 'pikachu' }])
+    expect(filterPokemonCatalogMetadata(entries, { ...base, evYield: 'hp' })).toEqual([
+      { name: 'chansey' },
+      { name: 'ditto' },
+    ])
+    expect(filterPokemonCatalogMetadata(entries, { ...base, evYield: 'speed', sortDetails: null })).toEqual([])
+  })
+
+  it('filters by gender ratio category and excludes missing gender rates', () => {
+    expect(filterPokemonCatalogMetadata(entries, { ...base, genderRatio: 'balanced' })).toEqual([{ name: 'pikachu' }])
+    expect(filterPokemonCatalogMetadata(entries, { ...base, genderRatio: 'female-only' })).toEqual([
+      { name: 'chansey' },
+    ])
+    expect(filterPokemonCatalogMetadata(entries, { ...base, genderRatio: 'male-only' })).toEqual([{ name: 'nidoking' }])
+    expect(filterPokemonCatalogMetadata(entries, { ...base, genderRatio: 'genderless' })).toEqual([{ name: 'ditto' }])
+    expect(matchesGenderRatioFilter(1, 'male-skewed')).toBe(true)
+    expect(matchesGenderRatioFilter(6, 'female-skewed')).toBe(true)
+    expect(matchesGenderRatioFilter(null, 'genderless')).toBe(false)
+  })
+})
+
+describe('formatPokemonSortMetric', () => {
+  it('formats localized metrics and displays an em dash for missing values', () => {
+    const tPt = createTranslator('pt-BR')
+    const tEn = createTranslator('en')
+    const tEs = createTranslator('es')
+
+    expect(formatPokemonSortMetric('weight', 1205, tPt, 'pt-BR')).toEqual({ label: 'Peso', value: '120,5 kg' })
+    expect(formatPokemonSortMetric('height', 17, tEn, 'en')).toEqual({ label: 'Height', value: '1.7 m' })
+    expect(formatPokemonSortMetric('capture-rate', 45, tPt, 'pt-BR')).toEqual({ label: 'Captura', value: '45' })
+    expect(formatPokemonSortMetric('base-happiness', 70, tEs, 'es')).toEqual({ label: 'Felicidad', value: '70' })
+    expect(formatPokemonSortMetric('base-experience', undefined, tPt, 'pt-BR')).toEqual({
+      label: 'Exp. base',
+      value: '—',
+    })
+    expect(formatPokemonSortMetric('ev-speed', 2, tPt, 'pt-BR')).toEqual({ label: 'EV', value: '+2 Vel' })
+    expect(formatPokemonSortMetric('ev-speed', 2, tEn, 'en')).toEqual({ label: 'EV', value: '+2 Spe' })
+    expect(formatPokemonSortMetric('ev-total', 3, tPt, 'pt-BR')).toEqual({ label: 'EV total', value: '+3' })
+    expect(formatPokemonSortMetric('gender-ratio', -1, tPt, 'pt-BR')).toEqual({ label: 'Gênero', value: 'Sem gênero' })
+    expect(formatPokemonSortMetric('gender-ratio', 1, tPt, 'pt-BR')).toEqual({
+      label: 'Gênero',
+      value: '87,5% ♂ / 12,5% ♀',
+    })
+    expect(formatPokemonSortMetric('gender-ratio', undefined, tEn, 'en')).toEqual({ label: 'Gender', value: '—' })
+    expect(formatPokemonSortMetric('number', 1, tPt, 'pt-BR')).toBeUndefined()
   })
 })

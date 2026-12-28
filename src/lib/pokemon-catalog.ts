@@ -6,10 +6,21 @@ import type { PokemonSortDetails } from './pokemon-sort'
 const SORT_DETAILS_QUERY = `query PokemonSortDetails {
   pokemon(limit: ${POKEMON_CATALOG_LIMIT}, order_by: { id: asc }) {
     name
+    height
+    weight
+    base_experience
     pokemonstats {
       base_stat
+      effort
       stat { name }
     }
+  }
+  pokemonspecies(limit: ${POKEMON_CATALOG_LIMIT}, order_by: { id: asc }) {
+    name
+    capture_rate
+    base_happiness
+    gender_rate
+    pokemons { name }
   }
 }`
 
@@ -66,6 +77,14 @@ type UnknownRecord = Record<string, unknown>
 const isRecord = (value: unknown): value is UnknownRecord =>
   value !== null && typeof value === 'object' && !Array.isArray(value)
 
+function parseOptionalInt(value: unknown, min: number, max: number, errorMessage: string): number | null {
+  if (value === undefined || value === null) return null
+  if (!Number.isInteger(value) || Number(value) < min || Number(value) > max) {
+    throw new ApiError(errorMessage, undefined, 'invalid-response')
+  }
+  return Number(value)
+}
+
 /** Converts the untrusted GraphQL payload into the small shape used by sorting. */
 export function parsePokemonSortDetails(payload: unknown): Record<string, PokemonSortDetails> {
   if (
@@ -94,6 +113,10 @@ export function parsePokemonSortDetails(payload: unknown): Record<string, Pokemo
       throw new ApiError('PokéAPI returned invalid sorting data.', undefined, 'invalid-response')
     }
 
+    const height = parseOptionalInt(entry.height, 0, 100_000, 'PokéAPI returned invalid sorting data.')
+    const weight = parseOptionalInt(entry.weight, 0, 100_000, 'PokéAPI returned invalid sorting data.')
+    const baseExperience = parseOptionalInt(entry.base_experience, 0, 10_000, 'PokéAPI returned invalid sorting data.')
+
     const foundStats = new Set<string>()
     const stats = entry.pokemonstats.map((rawStat) => {
       if (
@@ -101,6 +124,8 @@ export function parsePokemonSortDetails(payload: unknown): Record<string, Pokemo
         !Number.isInteger(rawStat.base_stat) ||
         Number(rawStat.base_stat) < 0 ||
         Number(rawStat.base_stat) > 10_000 ||
+        (rawStat.effort !== undefined &&
+          (!Number.isInteger(rawStat.effort) || Number(rawStat.effort) < 0 || Number(rawStat.effort) > 10)) ||
         !isRecord(rawStat.stat) ||
         typeof rawStat.stat.name !== 'string' ||
         !STAT_NAMES.has(rawStat.stat.name) ||
@@ -111,12 +136,60 @@ export function parsePokemonSortDetails(payload: unknown): Record<string, Pokemo
       foundStats.add(rawStat.stat.name)
       return {
         base_stat: Number(rawStat.base_stat),
-        effort: 0,
+        effort: rawStat.effort === undefined ? 0 : Number(rawStat.effort),
         stat: { name: rawStat.stat.name, url: '' },
       }
     })
-    details[entry.name] = { stats }
+    details[entry.name] = {
+      stats,
+      height,
+      weight,
+      baseExperience,
+      captureRate: null,
+      baseHappiness: null,
+      genderRate: null,
+    }
   }
+
+  if (payload.data.pokemonspecies !== undefined) {
+    if (!Array.isArray(payload.data.pokemonspecies)) {
+      throw new ApiError('PokéAPI returned invalid sorting data.', undefined, 'invalid-response')
+    }
+    if (payload.data.pokemonspecies.length > POKEMON_CATALOG_LIMIT) {
+      throw new ApiError('PokéAPI returned too much data.', undefined, 'invalid-response')
+    }
+
+    const seenSpecies = new Set<string>()
+    for (const species of payload.data.pokemonspecies) {
+      if (
+        !isRecord(species) ||
+        typeof species.name !== 'string' ||
+        !/^[a-z0-9-]{1,100}$/.test(species.name) ||
+        seenSpecies.has(species.name) ||
+        !Array.isArray(species.pokemons)
+      ) {
+        throw new ApiError('PokéAPI returned invalid sorting data.', undefined, 'invalid-response')
+      }
+      seenSpecies.add(species.name)
+
+      const captureRate = parseOptionalInt(species.capture_rate, 0, 255, 'PokéAPI returned invalid sorting data.')
+      const baseHappiness = parseOptionalInt(species.base_happiness, 0, 255, 'PokéAPI returned invalid sorting data.')
+      const genderRate = parseOptionalInt(species.gender_rate, -1, 8, 'PokéAPI returned invalid sorting data.')
+
+      for (const pokemon of species.pokemons) {
+        if (!isRecord(pokemon) || typeof pokemon.name !== 'string' || !/^[a-z0-9-]{1,100}$/.test(pokemon.name)) {
+          throw new ApiError('PokéAPI returned invalid varieties.', undefined, 'invalid-response')
+        }
+        const target = details[pokemon.name]
+        if (target) {
+          target.captureRate = captureRate
+          target.baseHappiness = baseHappiness
+          target.genderRate = genderRate
+        }
+      }
+    }
+  }
+
   return details
 }
 

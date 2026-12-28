@@ -27,8 +27,17 @@ import {
   type PrimarySpecialGroup,
 } from '../data/pokemon-special-groups'
 import { POKEMON_REGIONS, type PokemonRegion } from '../lib/pokemon-catalog'
-import { POKEMON_TYPES, pokemonSortOptions, type PokemonType } from '../lib/pokemon-directory'
-import type { PokemonSortDirection, PokemonSortKey } from '../lib/pokemon-sort'
+import {
+  POKEMON_EV_FILTER_KEYS,
+  POKEMON_GENDER_RATIO_FILTERS,
+  POKEMON_TYPES,
+  pokemonSortOptions,
+  type PokemonEvFilter,
+  type PokemonGenderRatioCategory,
+  type PokemonGenderRatioFilter,
+  type PokemonType,
+} from '../lib/pokemon-directory'
+import type { PokemonSortDirection, PokemonSortKey, PokemonStatKey } from '../lib/pokemon-sort'
 import type { PokedexViewMode } from '../hooks/usePokemonCatalogControls'
 import { sortByLocalizedLabel } from '../lib/alphabetical-sort'
 import { SearchField } from './SearchField'
@@ -70,6 +79,10 @@ type Props = {
   rarityPending: boolean
   group?: PokemonSpecialGroup | 'all'
   onGroupChange?: (value: PokemonSpecialGroup | 'all') => void
+  evYield?: PokemonEvFilter
+  onEvYieldChange?: (value: PokemonEvFilter) => void
+  genderRatio?: PokemonGenderRatioFilter
+  onGenderRatioChange?: (value: PokemonGenderRatioFilter) => void
   view?: PokedexViewMode
   onViewChange?: (value: PokedexViewMode) => void
   hasActiveFilters: boolean
@@ -78,6 +91,24 @@ type Props = {
   onShinyChange: (value: boolean) => void
   extraStatus?: ReactNode
 }
+
+const EV_FILTER_LABEL_KEY = {
+  hp: 'pokedex.sort.hp',
+  attack: 'pokedex.sort.attack',
+  defense: 'pokedex.sort.defense',
+  'special-attack': 'pokedex.sort.specialAttack',
+  'special-defense': 'pokedex.sort.specialDefense',
+  speed: 'pokedex.sort.speed',
+} as const satisfies Record<PokemonStatKey, string>
+
+const GENDER_FILTER_LABEL_KEY = {
+  'male-only': 'pokedex.gender.maleOnly',
+  'female-only': 'pokedex.gender.femaleOnly',
+  balanced: 'pokedex.gender.balanced',
+  'male-skewed': 'pokedex.gender.maleSkewed',
+  'female-skewed': 'pokedex.gender.femaleSkewed',
+  genderless: 'pokedex.gender.genderless',
+} as const satisfies Record<PokemonGenderRatioCategory, string>
 
 const SPECIAL_GROUP_ICONS: Record<PrimarySpecialGroup, typeof Sprout> = {
   starter: Sprout,
@@ -115,6 +146,10 @@ export function PokemonCatalogFilters({
   rarityPending,
   group = 'all',
   onGroupChange,
+  evYield = 'all',
+  onEvYieldChange,
+  genderRatio = 'all',
+  onGenderRatioChange,
   view,
   onViewChange,
   hasActiveFilters,
@@ -143,7 +178,13 @@ export function PokemonCatalogFilters({
   const additionalFiltersId = `additional-${idPrefix}-filters`
   const typeHelpId = `${idPrefix}-type-filter-help`
   const additionalFilterCount =
-    types.length + Number(legendary) + Number(mythical) + Number(baby) + Number(group !== 'all')
+    types.length +
+    Number(legendary) +
+    Number(mythical) +
+    Number(baby) +
+    Number(group !== 'all') +
+    Number(evYield !== 'all') +
+    Number(genderRatio !== 'all')
   const orderedSuggestions = sortByLocalizedLabel(suggestions, (suggestion) => suggestion.name, language)
 
   const selectSuggestion = (name: string) => {
@@ -322,7 +363,15 @@ export function PokemonCatalogFilters({
           />
         </div>
       </div>
-      {(query || region !== 'all' || types.length > 0 || legendary || mythical || baby || group !== 'all') && (
+      {(query ||
+        region !== 'all' ||
+        types.length > 0 ||
+        legendary ||
+        mythical ||
+        baby ||
+        group !== 'all' ||
+        evYield !== 'all' ||
+        genderRatio !== 'all') && (
         <div className="catalog-active-filters" role="group" aria-label={t('ui.activeFilters')}>
           {query && (
             <button type="button" onClick={() => onQueryChange('')} aria-label={t('ui.removeFilter', { name: query })}>
@@ -337,6 +386,28 @@ export function PokemonCatalogFilters({
               aria-label={t('ui.removeFilter', { name: t(`pokedex.group.${group}`) })}
             >
               {t(`pokedex.group.${group}`)}
+              <X size={14} aria-hidden="true" />
+            </button>
+          )}
+          {evYield !== 'all' && onEvYieldChange && (
+            <button
+              type="button"
+              onClick={() => onEvYieldChange('all')}
+              aria-label={t('ui.removeFilter', {
+                name: t('pokedex.ev.activeChip', { stat: t(EV_FILTER_LABEL_KEY[evYield]) }),
+              })}
+            >
+              {t('pokedex.ev.activeChip', { stat: t(EV_FILTER_LABEL_KEY[evYield]) })}
+              <X size={14} aria-hidden="true" />
+            </button>
+          )}
+          {genderRatio !== 'all' && onGenderRatioChange && (
+            <button
+              type="button"
+              onClick={() => onGenderRatioChange('all')}
+              aria-label={t('ui.removeFilter', { name: t(GENDER_FILTER_LABEL_KEY[genderRatio]) })}
+            >
+              {t(GENDER_FILTER_LABEL_KEY[genderRatio])}
               <X size={14} aria-hidden="true" />
             </button>
           )}
@@ -442,6 +513,52 @@ export function PokemonCatalogFilters({
             {t('pokedex.rarity.baby')}
           </label>
         </div>
+        {onEvYieldChange && (
+          <div className="special-group-filter ev-yield-filter" role="group" aria-label={t('pokedex.ev.filterLabel')}>
+            <span>{t('pokedex.ev.filterLabel')}</span>
+            <div className="special-group-chips">
+              {POKEMON_EV_FILTER_KEYS.map((stat) => {
+                const selected = evYield === stat
+                return (
+                  <button
+                    key={stat}
+                    type="button"
+                    className={`special-group-chip${selected ? ' active' : ''}`}
+                    aria-pressed={selected}
+                    onClick={() => onEvYieldChange(selected ? 'all' : stat)}
+                  >
+                    <span>{t(EV_FILTER_LABEL_KEY[stat])}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
+        {onGenderRatioChange && (
+          <div
+            className="special-group-filter gender-ratio-filter"
+            role="group"
+            aria-label={t('pokedex.gender.filterLabel')}
+          >
+            <span>{t('pokedex.gender.filterLabel')}</span>
+            <div className="special-group-chips">
+              {POKEMON_GENDER_RATIO_FILTERS.map((category) => {
+                const selected = genderRatio === category
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    className={`special-group-chip${selected ? ' active' : ''}`}
+                    aria-pressed={selected}
+                    onClick={() => onGenderRatioChange(selected ? 'all' : category)}
+                  >
+                    <span>{t(GENDER_FILTER_LABEL_KEY[category])}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
         {onGroupChange && (
           <div className="special-group-filter" role="group" aria-label={t('pokedex.group.label')}>
             <span>{t('pokedex.group.label')}</span>

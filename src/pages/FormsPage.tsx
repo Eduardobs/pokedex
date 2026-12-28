@@ -19,8 +19,8 @@ import { usePokemonTypeFilter } from '../hooks/usePokemonTypeFilter'
 import { formatNumber, idFromUrl, normalizeSearchText } from '../lib/api'
 import {
   filterPokemonCatalogMetadata,
+  formatPokemonSortMetric,
   pokemonSearchSuggestions,
-  pokemonSortMetricLabel,
 } from '../lib/pokemon-directory'
 import {
   classifyPokemonForm,
@@ -51,6 +51,10 @@ export function FormsPage() {
     mythical,
     baby,
     hasRarityFilter,
+    evYield,
+    selectEvYield,
+    genderRatio,
+    selectGenderRatio,
     visibleCount,
     setVisibleCount,
     shiny,
@@ -64,6 +68,8 @@ export function FormsPage() {
     hasRarityFilter,
     region,
     sort,
+    evYield,
+    genderRatio,
   })
   const rarityDetails = rarity.data
   const regionDetails = regions.data
@@ -179,9 +185,24 @@ export function FormsPage() {
         mythical,
         baby,
         rarityDetails,
+        evYield,
+        genderRatio,
+        sortDetails: sorting.data,
         resolveLookupNames,
       }),
-    [legendary, mythical, baby, rarityDetails, region, regionDetails, resolveLookupNames, typedForms],
+    [
+      evYield,
+      genderRatio,
+      legendary,
+      mythical,
+      baby,
+      rarityDetails,
+      region,
+      regionDetails,
+      resolveLookupNames,
+      sorting.data,
+      typedForms,
+    ],
   )
   const normalizedQuery = normalizeSearchText(deferredQuery)
   const formSearchValues = useMemo(() => {
@@ -243,15 +264,16 @@ export function FormsPage() {
   const changeRarityFilter = (filter: 'legendary' | 'mythical' | 'baby', checked: boolean) =>
     updateSearchParam(filter, checked ? 'true' : '')
 
-  const selectedSortMetric = pokemonSortMetricLabel(sort, t)
+  const hasSortMetadataFilter = evYield !== 'all' || genderRatio !== 'all'
   const hasResultFilter = Boolean(
-    query || category !== 'all' || types.length > 0 || region !== 'all' || hasRarityFilter,
+    query || category !== 'all' || types.length > 0 || region !== 'all' || hasRarityFilter || hasSortMetadataFilter,
   )
   const hasActiveFilters = hasResultFilter || sort !== 'number' || direction !== 'asc'
   const isRarityPending = hasRarityFilter && !rarityDetails && rarity.loading
   const isRegionPending = region !== 'all' && !regionDetails && regions.loading
+  const isSortMetadataPending = hasSortMetadataFilter && !sorting.data && sorting.loading
   const isTypePending = types.length > 0 && !typeData && typeLoading
-  const isFilterPending = isRarityPending || isRegionPending || isTypePending
+  const isFilterPending = isRarityPending || isRegionPending || isSortMetadataPending || isTypePending
 
   if (loading || speciesLoading)
     return (
@@ -338,6 +360,10 @@ export function FormsPage() {
         baby={baby}
         onRarityChange={changeRarityFilter}
         rarityPending={isRarityPending}
+        evYield={evYield}
+        onEvYieldChange={selectEvYield}
+        genderRatio={genderRatio}
+        onGenderRatioChange={selectGenderRatio}
         hasActiveFilters={hasActiveFilters}
         onClearFilters={clearSearchParams}
         shiny={shiny}
@@ -385,6 +411,8 @@ export function FormsPage() {
         <InlineRetryError message={t('pokedex.region.error')} retryLabel={t('common.retry')} onRetry={regions.retry} />
       ) : rarityError && hasRarityFilter && !rarityDetails ? (
         <InlineRetryError message={t('pokedex.rarity.error')} retryLabel={t('common.retry')} onRetry={rarity.retry} />
+      ) : sortError && hasSortMetadataFilter && !sorting.data ? (
+        <InlineRetryError message={t('pokedex.sort.error')} retryLabel={t('common.retry')} onRetry={sorting.retry} />
       ) : visible.length ? (
         <div className="forms-directory-grid">
           {visible.map((resource) => {
@@ -393,7 +421,7 @@ export function FormsPage() {
               .map((name) => pokemonDetails[name])
               .find(Boolean)
             const value = getPokemonSortValue(sortDetail, sort)
-            const sortMetric = value === undefined ? undefined : { label: selectedSortMetric, value }
+            const sortMetric = sorting.data ? formatPokemonSortMetric(sort, value, t, language) : undefined
             return classified ? (
               <PokemonCard
                 resource={resource}

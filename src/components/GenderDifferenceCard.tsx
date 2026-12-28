@@ -12,6 +12,8 @@ import {
 } from '../lib/gender-differences'
 import { TypeBadge } from './TypeBadge'
 
+type SortMetric = { label: string; value: number | string }
+
 type Props = {
   entry: GenderDifferenceEntry
   sprites?: GenderDifferenceSpriteSet
@@ -20,6 +22,7 @@ type Props = {
   onRetrySprites: () => void
   globalShiny: boolean
   catalogSearch?: string
+  sortMetric?: SortMetric
 }
 
 export const GenderDifferenceCard = memo(function GenderDifferenceCard({
@@ -30,6 +33,7 @@ export const GenderDifferenceCard = memo(function GenderDifferenceCard({
   onRetrySprites,
   globalShiny,
   catalogSearch,
+  sortMetric,
 }: Props) {
   const { language, t } = useLanguage()
   const [localShinyOverride, setLocalShinyOverride] = useState<boolean | null>(null)
@@ -196,6 +200,14 @@ export const GenderDifferenceCard = memo(function GenderDifferenceCard({
               <TypeBadge key={type} type={type} />
             ))}
           </div>
+          {sortMetric && (
+            <dl className="specimen-metric gender-diff-metric">
+              <div>
+                <dt>{sortMetric.label}</dt>
+                <dd>{sortMetric.value}</dd>
+              </div>
+            </dl>
+          )}
         </div>
       </div>
     </article>
