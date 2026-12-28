@@ -474,7 +474,15 @@ export function PokemonDetailPage() {
         )}
         {(tab === 'moves' || movesPokemon === name) && (
           <Suspense fallback={<Loading />}>
-            <PokemonMovesTab key={pokemon.name} active={tab === 'moves'} pokemon={pokemon} />
+            <PokemonMovesTab
+              key={pokemon.name}
+              active={tab === 'moves'}
+              pokemon={pokemon}
+              species={species}
+              speciesLoading={speciesLoading}
+              speciesError={Boolean(speciesError)}
+              retrySpecies={retrySpecies}
+            />
           </Suspense>
         )}
         {tab === 'encounters' && (

@@ -284,6 +284,26 @@ export function parseMoveCard(value: unknown) {
     value,
   )
 }
+export function parseEggGroup(value: unknown) {
+  return parse(
+    z.object({
+      id: integer().min(1),
+      name,
+      pokemon_species: refs(2000),
+    }),
+    value,
+  )
+}
+export function parseMoveLearners(value: unknown) {
+  return parse(
+    z.object({
+      id: integer().min(1),
+      name,
+      learned_by_pokemon: refs(2000),
+    }),
+    value,
+  )
+}
 export function parseResourceList(value: unknown): ApiList {
   const schema = z.object({
     count: integer(100_000),

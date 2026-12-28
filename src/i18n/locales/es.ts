@@ -1570,6 +1570,35 @@ export const es = {
   'move.openDetails': 'Abrir detalles de {name}',
   'move.openDetailsSummary':
     'Abrir detalles de {name}. Tipo: {type}. Clase: {damageClass}. Potencia: {power}. Precisión: {accuracy}. PP: {pp}.',
+  'move.eggParents.show': 'Ver padres compatibles',
+  'move.eggParents.hide': 'Ocultar padres compatibles',
+  'move.eggParents.region': 'Padres compatibles para el movimiento huevo {move}',
+  'move.eggParents.loading': 'Cargando padres compatibles...',
+  'move.eggParents.error': 'No se pudieron cargar los padres compatibles en este momento.',
+  'move.eggParents.sharedGroups': 'Grupos huevo compatibles: {groups}',
+  'move.eggParents.directTitle': 'Padres directos',
+  'move.eggParents.directDesc':
+    'Aprenden el movimiento por nivel, MT/TR o Tutor y lo transmiten directamente al huevo.',
+  'move.eggParents.directEmpty':
+    'No se encontraron padres directos en esta versión para los grupos huevo de esta especie.',
+  'move.eggParents.chainTitle': 'Herencia en cadena / Mirror Herb',
+  'move.eggParents.chainDesc':
+    'Otros Pokémon del mismo grupo huevo que también aprenden el movimiento por huevo y requieren crianza en cadena.',
+  'move.eggParents.chainEmpty': 'No se encontraron padres por herencia en cadena en esta versión.',
+  'move.eggParents.mirrorHerbNote':
+    'En Gen 9 (Escarlata y Púrpura), equipar una Hierba Copia (Mirror Herb) con un espacio libre de movimiento durante un Pícnic copia el movimiento huevo de cualquier Pokémon del equipo que lo conozca, sin necesidad de compartir grupo huevo.',
+  'move.eggParents.method.levelUp': 'Nivel',
+  'move.eggParents.method.machine': 'MT',
+  'move.eggParents.method.tutor': 'Tutor',
+  'move.eggParents.dittoTitle': 'Comportamiento de crianza de Ditto',
+  'move.eggParents.dittoDesc':
+    'Ditto puede criar con casi cualquier especie compatible (excepto el grupo No descubierto y otro Ditto) para generar huevos de la especie compañera, pero no nace de huevos ni transmite movimientos huevo propios.',
+  'move.eggParents.undiscoveredTitle': 'Grupo huevo: No descubierto',
+  'move.eggParents.undiscoveredDesc':
+    'Los Pokémon del grupo No descubierto no pueden criar, por lo que no heredan ni transmiten movimientos huevo mediante crianza tradicional.',
+  'move.eggParents.undiscoveredBabyTitle': 'Pokémon bebé (No descubierto)',
+  'move.eggParents.undiscoveredBabyDesc':
+    'Los Pokémon bebé pertenecen al grupo No descubierto y no pueden criar directamente. Cría sus formas evolucionadas para heredar movimientos huevo, o usa una Mirror Herb en Gen 9.',
   'damage.physical': 'Físico',
   'damage.special': 'Especial',
   'damage.status': 'Estado',
@@ -2051,14 +2080,17 @@ export const esApiTerms = {
   field: 'Campo',
   fairy: 'Hada',
   humanoid: 'Humanoide',
+  humanshape: 'Humanoide',
   mineral: 'Mineral',
   amorphous: 'Amorfo',
+  indeterminate: 'Amorfo',
   dragon: 'Dragón',
   water1: 'Agua 1',
   water2: 'Agua 2',
   water3: 'Agua 3',
   ditto: 'Ditto',
   undiscovered: 'No descubierto',
+  'no-eggs': 'No descubierto',
   black: 'Negro',
   blue: 'Azul',
   brown: 'Marrón',

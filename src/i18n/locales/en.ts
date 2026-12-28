@@ -1554,6 +1554,33 @@ export const en = {
   'move.openDetails': 'Open details for {name}',
   'move.openDetailsSummary':
     'Open details for {name}. Type: {type}. Class: {damageClass}. Power: {power}. Accuracy: {accuracy}. PP: {pp}.',
+  'move.eggParents.show': 'View compatible parents',
+  'move.eggParents.hide': 'Hide compatible parents',
+  'move.eggParents.region': 'Compatible parents for the Egg Move {move}',
+  'move.eggParents.loading': 'Loading compatible parents...',
+  'move.eggParents.error': 'Could not load compatible parents right now.',
+  'move.eggParents.sharedGroups': 'Compatible Egg Groups: {groups}',
+  'move.eggParents.directTitle': 'Direct parents',
+  'move.eggParents.directDesc': 'Learn the move by level-up, TM/TR, or Tutor and pass it down directly via breeding.',
+  'move.eggParents.directEmpty': 'No direct parents found in this version for this species’s Egg Groups.',
+  'move.eggParents.chainTitle': 'Chain breeding / Mirror Herb',
+  'move.eggParents.chainDesc':
+    'Other Pokémon in the same Egg Group that also learn the move as an Egg Move and require chain breeding.',
+  'move.eggParents.chainEmpty': 'No chain-breeding parents found in this version.',
+  'move.eggParents.mirrorHerbNote':
+    'In Gen 9 (Scarlet & Violet), holding a Mirror Herb with an empty move slot during a Picnic copies the Egg Move from any party Pokémon that knows it, without needing to share an Egg Group.',
+  'move.eggParents.method.levelUp': 'Level',
+  'move.eggParents.method.machine': 'TM',
+  'move.eggParents.method.tutor': 'Tutor',
+  'move.eggParents.dittoTitle': 'Ditto breeding behavior',
+  'move.eggParents.dittoDesc':
+    'Ditto can breed with almost any breedable species (except Undiscovered species and another Ditto) to produce eggs of the partner’s species, but Ditto cannot hatch from eggs or pass down Egg Moves.',
+  'move.eggParents.undiscoveredTitle': 'Egg Group: Undiscovered',
+  'move.eggParents.undiscoveredDesc':
+    'Pokémon in the Undiscovered Egg Group cannot breed, so they cannot inherit or pass down Egg Moves through traditional breeding.',
+  'move.eggParents.undiscoveredBabyTitle': 'Baby Pokémon (Undiscovered)',
+  'move.eggParents.undiscoveredBabyDesc':
+    'Baby Pokémon belong to the Undiscovered Egg Group and cannot breed directly. Breed their evolved forms to pass down Egg Moves, or use a Mirror Herb in Gen 9.',
   'damage.physical': 'Physical',
   'damage.special': 'Special',
   'damage.status': 'Status',
@@ -1971,6 +1998,9 @@ export const enTypeLabels = {} as const
 
 export const enApiTerms = {
   walk: 'Walking',
+  humanshape: 'Human-Like',
+  indeterminate: 'Amorphous',
+  'no-eggs': 'Undiscovered',
   'very-soft': 'Very Soft',
   soft: 'Soft',
   hard: 'Hard',

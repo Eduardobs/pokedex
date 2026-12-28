@@ -477,8 +477,33 @@
 :root[data-theme='dark'] .moves-grid a,
 :root[data-theme='dark'] .encounter-card,
 :root[data-theme='dark'] .moves-grid .move-card,
-:root[data-theme='dark'] .form-card {
+:root[data-theme='dark'] .form-card,
+:root[data-theme='dark'] .egg-move-item,
+:root[data-theme='dark'] .egg-parent-section,
+:root[data-theme='dark'] .egg-breeding-notice {
   border-color: #333c47;
+}
+:root[data-theme='dark'] .egg-parents-toggle,
+:root[data-theme='dark'] .egg-parents-panel,
+:root[data-theme='dark'] .egg-breeding-notice {
+  background: #1d232b;
+}
+:root[data-theme='dark'] .egg-parent-section {
+  background: #171c23;
+}
+:root[data-theme='dark'] .egg-parent-section-chain .egg-parent-count {
+  background: color-mix(in srgb, #b794f4 18%, transparent);
+  color: #d6bcfa;
+}
+:root[data-theme='dark'] .moves-grid .egg-parent-chip {
+  background: #202731;
+  border-color: #333c47;
+}
+:root[data-theme='dark'] .egg-mirror-herb-note {
+  background: color-mix(in srgb, #b794f4 12%, #1d232b);
+}
+:root[data-theme='dark'] .egg-mirror-herb-note svg {
+  color: #d6bcfa;
 }
 :root[data-theme='dark'] .encounter-card[open] {
   border-color: color-mix(in srgb, var(--theme) 48%, #333c47);

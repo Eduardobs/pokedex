@@ -4,24 +4,36 @@ import { GraduationCap, Search, Shapes } from 'lucide-react'
 import { useDeferredValue, useMemo, useState } from 'react'
 import { useLanguage } from '../../contexts/LanguageContext'
 import { useApi } from '../../hooks/useApi'
-import { normalizeSearchText } from '../../lib/api'
+import { localizedApiTerm, normalizeSearchText } from '../../lib/api'
+import { getEggBreedingStatus } from '../../lib/egg-move-parents'
 import { groupMovesByLearningMethod, moveVersionGroups } from '../../lib/move-learning'
-import { localizedApiTerm } from '../../lib/api'
 import { BATTLE_TYPES, type BattleType } from '../../lib/type-chart'
-import type { Pokemon, PokemonType } from '../../types'
+import type { Pokemon, PokemonType, Species } from '../../types'
 import { EmptyState, InlineRetryError } from '../FeedbackState'
 import { MoveCard, moveLearningMethodLabel } from '../MoveCard'
 import { SearchField } from '../SearchField'
 import { SelectMenu } from '../SelectMenu'
 import { DamageClassBadge } from '../SemanticBadges'
 import { typeLabel } from '../TypeBadge'
+import { EggBreedingNotice, EggMoveItem } from './EggMoveParentsPanel'
 
 type PokemonMovesTabProps = {
   active: boolean
   pokemon: Pokemon
+  species?: Species | null
+  speciesLoading?: boolean
+  speciesError?: boolean
+  retrySpecies?: () => void
 }
 
-export function PokemonMovesTab({ active, pokemon }: PokemonMovesTabProps) {
+export function PokemonMovesTab({
+  active,
+  pokemon,
+  species,
+  speciesLoading = false,
+  speciesError = false,
+  retrySpecies,
+}: PokemonMovesTabProps) {
   const { language, t } = useLanguage()
   const [query, setQuery] = useState('')
   const [method, setMethod] = useState('all')
@@ -77,6 +89,10 @@ export function PokemonMovesTab({ active, pokemon }: PokemonMovesTabProps) {
       label: typeLabel(battleType, language),
     })),
   ]
+
+  const breedingStatus = useMemo(() => (species ? getEggBreedingStatus(species) : 'breedable'), [species])
+  const restrictedBreedingStatus =
+    species && breedingStatus !== 'breedable' && (method === 'all' || method === 'egg') ? breedingStatus : null
 
   if (!active) return null
 
@@ -142,6 +158,7 @@ export function PokemonMovesTab({ active, pokemon }: PokemonMovesTabProps) {
       {typeError && (
         <InlineRetryError message={t('error.message')} retryLabel={t('common.retry')} onRetry={retryType} />
       )}
+      {restrictedBreedingStatus && <EggBreedingNotice status={restrictedBreedingStatus} />}
       <div className="move-groups">
         {!typeLoading &&
           !typeError &&
@@ -154,9 +171,23 @@ export function PokemonMovesTab({ active, pokemon }: PokemonMovesTabProps) {
                 </span>
               </header>
               <div className="moves-grid">
-                {group.moves.map(({ move, method: learningMethod, level }) => (
-                  <MoveCard key={`${move.name}-${level}`} move={move} method={learningMethod} level={level} />
-                ))}
+                {group.moves.map(({ move, method: learningMethod, level }) =>
+                  learningMethod === 'egg' ? (
+                    <EggMoveItem
+                      key={`${move.name}-${level}`}
+                      move={move}
+                      level={level}
+                      version={version}
+                      pokemonName={pokemon.name}
+                      species={species}
+                      speciesLoading={speciesLoading}
+                      speciesError={speciesError}
+                      retrySpecies={retrySpecies}
+                    />
+                  ) : (
+                    <MoveCard key={`${move.name}-${level}`} move={move} method={learningMethod} level={level} />
+                  ),
+                )}
               </div>
             </section>
           ))}
