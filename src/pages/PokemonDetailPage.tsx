@@ -13,6 +13,7 @@ import { GenderComparisonCard } from '../components/pokemon-detail/GenderCompari
 import { PokemonBiologyCard } from '../components/pokemon-detail/PokemonBiologyCard'
 import { PokemonDetailBackLink } from '../components/pokemon-detail/PokemonDetailBackLink'
 import { PokemonForms } from '../components/pokemon-detail/PokemonForms'
+import { PokemonSizeWeightCard } from '../components/pokemon-detail/PokemonSizeWeightCard'
 import { PokemonTypeEffectivenessCard } from '../components/pokemon-detail/PokemonTypeEffectivenessCard'
 import { SelectMenu } from '../components/SelectMenu'
 import { ShinyToggle } from '../components/ShinyToggle'
@@ -419,6 +420,7 @@ export function PokemonDetailPage() {
                 ready={typeRelationsReady}
                 error={Boolean(typeRelationsError)}
               />
+              <PokemonSizeWeightCard pokemon={pokemon} artwork={artwork} />
             </div>
             <div className="overview-column overview-reference">
               <EvolutionPreview
