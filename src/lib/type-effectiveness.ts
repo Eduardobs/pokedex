@@ -1,3 +1,4 @@
+import { BATTLE_TYPES, type BattleType } from './type-chart'
 import type { TypeDamageRelations } from '../types'
 
 export interface TypeEffectivenessResult {
@@ -21,6 +22,17 @@ function calculateMultipliers(relations: TypeDamageRelations[]) {
   })
 
   return multipliers
+}
+
+export function calculateTypeMultipliers(relations: TypeDamageRelations[]): Record<BattleType, number> {
+  const multipliers = calculateMultipliers(relations)
+  const result = {} as Record<BattleType, number>
+
+  for (const type of BATTLE_TYPES) {
+    result[type] = multipliers.get(type) ?? 1
+  }
+
+  return result
 }
 
 export function calculateWeaknesses(relations: TypeDamageRelations[]): TypeEffectivenessResult[] {

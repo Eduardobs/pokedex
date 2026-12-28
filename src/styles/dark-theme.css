@@ -406,6 +406,37 @@
 :root[data-theme='dark'] .effectiveness-item.immunity b {
   color: #70c4ad;
 }
+:root[data-theme='dark'] .effectiveness-ability-controls {
+  background: #1a2028;
+  border-color: #2f3844;
+}
+:root[data-theme='dark'] .effectiveness-ability-option {
+  background: #202731;
+  border-color: #394350;
+  color: var(--ink);
+}
+:root[data-theme='dark'] .effectiveness-ability-option.selected {
+  background: color-mix(in srgb, var(--theme) 22%, #1d242e);
+  border-color: var(--theme);
+}
+:root[data-theme='dark'] .effectiveness-hidden-tag {
+  background: #31254d;
+  color: #d6c4ff;
+}
+:root[data-theme='dark'] .effectiveness-item.changed.improved {
+  background: #172d28;
+  border-color: #2e6b5b;
+}
+:root[data-theme='dark'] .effectiveness-item.changed.worsened {
+  background: #321c20;
+  border-color: #7c353d;
+}
+:root[data-theme='dark'] .effectiveness-item.changed.worsened b {
+  color: #fca5a5;
+}
+:root[data-theme='dark'] .effectiveness-item.changed.improved b {
+  color: #70c4ad;
+}
 :root[data-theme='dark'] .pokemon-detail {
   background: linear-gradient(180deg, color-mix(in srgb, var(--theme) 15%, #12171d) 0, #101419 650px);
 }

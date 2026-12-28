@@ -1086,6 +1086,38 @@ export const es = {
   'detail.noWeaknesses': 'No hay debilidades de tipo.',
   'detail.noResistances': 'No hay resistencias de tipo.',
   'detail.noImmunities': 'No hay inmunidades de tipo.',
+  'detail.neutralizedTypes': 'Neutralizados por la habilidad (1×)',
+  'detail.effectivenessAbilityLabel': 'Considerar habilidad',
+  'detail.effectivenessAbilityDefault': 'Predeterminado (solo tipos)',
+  'detail.effectivenessChangedFrom': 'cambiado de {from}× a {to}×',
+  'detail.abilityRule.levitate': 'Levitate otorga inmunidad a los movimientos de tipo Tierra.',
+  'detail.abilityRule.earthEater': 'Earth Eater anula los movimientos de tipo Tierra y restaura PS.',
+  'detail.abilityRule.voltAbsorb': 'Volt Absorb anula los movimientos de tipo Eléctrico y restaura PS.',
+  'detail.abilityRule.waterAbsorb': 'Water Absorb anula los movimientos de tipo Agua y restaura PS.',
+  'detail.abilityRule.flashFire':
+    'Flash Fire anula los movimientos de tipo Fuego y potencia los propios movimientos de tipo Fuego.',
+  'detail.abilityRule.lightningRod': 'Lightning Rod anula los movimientos de tipo Eléctrico y sube el Ataque Especial.',
+  'detail.abilityRule.motorDrive': 'Motor Drive anula los movimientos de tipo Eléctrico y sube la Velocidad.',
+  'detail.abilityRule.stormDrain': 'Storm Drain anula los movimientos de tipo Agua y sube el Ataque Especial.',
+  'detail.abilityRule.sapSipper': 'Sap Sipper anula los movimientos de tipo Planta y sube el Ataque.',
+  'detail.abilityRule.wellBakedBody': 'Well-Baked Body anula los movimientos de tipo Fuego y sube mucho la Defensa.',
+  'detail.abilityRule.drySkin':
+    'Dry Skin anula los movimientos de tipo Agua (restaurando PS), pero aumenta un 25% el daño de tipo Fuego.',
+  'detail.abilityRule.thickFat': 'Thick Fat reduce a la mitad el daño recibido de movimientos de tipo Fuego y Hielo.',
+  'detail.abilityRule.heatproof': 'Heatproof reduce a la mitad el daño recibido de movimientos de tipo Fuego.',
+  'detail.abilityRule.waterBubble': 'Water Bubble reduce a la mitad el daño recibido de movimientos de tipo Fuego.',
+  'detail.abilityRule.fluffy':
+    'Fluffy duplica el daño recibido de tipo Fuego (y reduce a la mitad los movimientos de contacto).',
+  'detail.abilityRule.purifyingSalt':
+    'Purifying Salt reduce a la mitad el daño recibido de movimientos de tipo Fantasma.',
+  'detail.abilityRule.superEffectiveReduction':
+    '{ability} reduce un 25% el daño recibido de movimientos supereficaces.',
+  'detail.abilityRule.wonderGuard':
+    'Wonder Guard hace al Pokémon inmune a cualquier movimiento que no sea supereficaz.',
+  'detail.abilityRule.desolateLand': 'Desolate Land crea sol abrasador que anula los movimientos de tipo Agua.',
+  'detail.abilityRule.primordialSea': 'Primordial Sea crea lluvia intensa que anula los movimientos de tipo Fuego.',
+  'detail.abilityRule.deltaStream':
+    'Delta Stream crea vientos fuertes que neutralizan las debilidades del tipo Volador (Eléctrico, Hielo y Roca).',
   'detail.evolution': 'Línea evolutiva',
   'detail.descriptionUnavailable': 'No hay descripción disponible para este Pokémon.',
   'detail.noEvolution': 'No hay evoluciones conocidas.',

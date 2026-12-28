@@ -1,5 +1,5 @@
 import { parsePokemon, parseSpecies, parseEvolutionChain, parsePokemonType, parseApiList } from '../lib/rest-validation'
-import { ArrowLeft, ChevronRight, Gamepad2, Heart, Ruler, ShieldAlert, Sparkles, Weight } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Gamepad2, Heart, Ruler, Sparkles, Weight } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { FEATURE_FLAGS } from '../config/feature-flags'
@@ -13,6 +13,7 @@ import { GenderComparisonCard } from '../components/pokemon-detail/GenderCompari
 import { PokemonBiologyCard } from '../components/pokemon-detail/PokemonBiologyCard'
 import { PokemonDetailBackLink } from '../components/pokemon-detail/PokemonDetailBackLink'
 import { PokemonForms } from '../components/pokemon-detail/PokemonForms'
+import { PokemonTypeEffectivenessCard } from '../components/pokemon-detail/PokemonTypeEffectivenessCard'
 import { SelectMenu } from '../components/SelectMenu'
 import { ShinyToggle } from '../components/ShinyToggle'
 import { TrainingBreedingCard } from '../components/pokemon-detail/TrainingBreedingCard'
@@ -24,7 +25,6 @@ import { useApi } from '../hooks/useApi'
 import { formatDecimal, formatNumber, idFromUrl, localizedTextResult, pokemonArtwork, prettyName } from '../lib/api'
 import { parsePokemonEncounters } from '../lib/pokemon-encounters'
 import { level100StatRange } from '../lib/pokemon-stats'
-import { calculateImmunities, calculateResistances, calculateWeaknesses } from '../lib/type-effectiveness'
 import type { ApiList, Encounter, EvolutionChain, Pokemon, PokemonType, Species } from '../types'
 
 const Pokemon3DTab = lazy(() => import('../components/pokemon-detail/Pokemon3DTab'))
@@ -139,9 +139,6 @@ export function PokemonDetailPage() {
   }, [pokemon, primaryType, secondaryType])
   const typeRelationsReady = Boolean(pokemon && currentTypeRelations.length === pokemon.types.length)
   const typeRelationsError = primaryTypeError || (pokemon?.types[1] ? secondaryTypeError : null)
-  const weaknesses = useMemo(() => calculateWeaknesses(currentTypeRelations), [currentTypeRelations])
-  const resistances = useMemo(() => calculateResistances(currentTypeRelations), [currentTypeRelations])
-  const immunities = useMemo(() => calculateImmunities(currentTypeRelations), [currentTypeRelations])
   if (loading) return <Loading label={t('detail.loading')} />
   if (error || !pokemon)
     return <ErrorState title={t('detail.notFound')} message={t('detail.notFoundDesc', { name })} retry={retry} />
@@ -414,66 +411,14 @@ export function PokemonDetailPage() {
                   </div>
                 </div>
               </article>
-              <article className="info-card weaknesses-card">
-                <h2>
-                  <ShieldAlert />
-                  {t('detail.typeEffectiveness')}
-                </h2>
-                {!typeRelationsReady && !typeRelationsError && <p className="muted">{t('common.loading')}</p>}
-                {typeRelationsError && <p className="muted">{t('detail.weaknessesUnavailable')}</p>}
-                {typeRelationsReady && !typeRelationsError && (
-                  <>
-                    <p>{t('detail.weaknessesDesc')}</p>
-                    <div className="effectiveness-groups">
-                      <section>
-                        <h3>{t('detail.weaknesses')}</h3>
-                        {weaknesses.length ? (
-                          <div className="effectiveness-list">
-                            {weaknesses.map(({ type, multiplier }) => (
-                              <span className="effectiveness-item" key={type}>
-                                <TypeBadge type={type} />
-                                <b>{formatNumber(multiplier, language)}×</b>
-                              </span>
-                            ))}
-                          </div>
-                        ) : (
-                          <p className="muted">{t('detail.noWeaknesses')}</p>
-                        )}
-                      </section>
-                      <section>
-                        <h3>{t('detail.resistances')}</h3>
-                        {resistances.length ? (
-                          <div className="effectiveness-list">
-                            {resistances.map(({ type, multiplier }) => (
-                              <span className="effectiveness-item resistance" key={type}>
-                                <TypeBadge type={type} />
-                                <b>{formatNumber(multiplier, language)}×</b>
-                              </span>
-                            ))}
-                          </div>
-                        ) : (
-                          <p className="muted">{t('detail.noResistances')}</p>
-                        )}
-                      </section>
-                      <section>
-                        <h3>{t('detail.immunities')}</h3>
-                        {immunities.length ? (
-                          <div className="effectiveness-list">
-                            {immunities.map(({ type, multiplier }) => (
-                              <span className="effectiveness-item immunity" key={type}>
-                                <TypeBadge type={type} />
-                                <b>{formatNumber(multiplier, language)}×</b>
-                              </span>
-                            ))}
-                          </div>
-                        ) : (
-                          <p className="muted">{t('detail.noImmunities')}</p>
-                        )}
-                      </section>
-                    </div>
-                  </>
-                )}
-              </article>
+              <PokemonTypeEffectivenessCard
+                key={pokemon.name}
+                pokemonTypes={pokemon.types.map(({ type }) => type.name)}
+                abilities={pokemon.abilities}
+                typeRelations={currentTypeRelations}
+                ready={typeRelationsReady}
+                error={Boolean(typeRelationsError)}
+              />
             </div>
             <div className="overview-column overview-reference">
               <EvolutionPreview
